@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christmas Seed 3D – Auto Music V23</title>
+  <style>
+    :root { --pink:#ff69ad; --pink-light:#ffd1e7; --panel:rgba(12,10,20,.88); }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#030207; color:#f8f2f8; font-family:Inter,"Segoe UI",Arial,sans-serif; }
+    #canvas-container { position:fixed; inset:0; z-index:1; }
+    #canvas-container canvas { display:block; width:100%; height:100%; }
+    #ui-container {
+      position:fixed; z-index:10; top:18px; left:18px; width:min(355px,calc(100vw - 36px));
+      max-height:calc(100vh - 36px); overflow-y:auto; padding:17px 17px 15px;
+      border:1px solid rgba(255,105,173,.28); border-radius:16px;
+      background:var(--panel); backdrop-filter:blur(15px); box-shadow:0 16px 48px rgba(0,0,0,.42);
+      transition:opacity .25s ease,transform .25s ease;
+    }
+    #ui-container.hidden { opacity:0; pointer-events:none; transform:translateX(-18px); }
+    .brand { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .brand-icon { font-size:25px; filter:drop-shadow(0 0 8px rgba(255,105,173,.6)); }
+    h1 { margin:0; color:#ff9bc8; font-size:18px; letter-spacing:.2px; }
+    .subtitle { margin:0 0 14px 35px; color:#b9adbd; font-size:11px; }
+    .section-title { margin:14px 0 8px; color:#f2b9d4; font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+    .gesture-list { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0; padding:0; list-style:none; }
+    .gesture-list li { min-height:37px; display:flex; align-items:center; gap:7px; padding:7px 8px; border:1px solid rgba(255,255,255,.055); border-radius:9px; color:#d9d0df; background:rgba(255,255,255,.04); font-size:10.5px; line-height:1.3; }
+    .gesture-list li.active { border-color:rgba(255,105,173,.72); background:rgba(255,105,173,.14); color:#ffd5e9; }
+    .gesture-icon { font-size:17px; }
+    .message-row { display:grid; grid-template-columns:48px 1fr; gap:7px; align-items:center; margin:6px 0; }
+    .message-row label { font-size:11px; color:#d6cbd8; }
+    input[type=text] { width:100%; min-width:0; height:31px; border:1px solid rgba(255,255,255,.12); border-radius:7px; padding:0 9px; outline:none; color:#fff0f7; background:rgba(255,255,255,.065); font-size:11px; }
+    input[type=text]:focus { border-color:rgba(255,105,173,.75); }
+    .upload-box { padding:10px; border:1px dashed rgba(255,105,173,.42); border-radius:10px; background:rgba(255,105,173,.055); }
+    .upload-box p { margin:0 0 8px; color:#c9bdce; font-size:10.5px; line-height:1.45; }
+    input[type=file] { width:100%; color:#bdb0c2; font-size:10px; }
+    input[type=file]::file-selector-button { margin-right:7px; padding:7px 9px; border:0; border-radius:7px; color:#2b1421; background:#ff9bc8; font-weight:700; cursor:pointer; }
+    .small-button { width:100%; margin-top:8px; padding:8px; border:1px solid rgba(255,105,173,.38); border-radius:8px; color:#ffc5df; background:rgba(255,105,173,.08); font-size:10.5px; cursor:pointer; }
+    #status { margin-top:12px; padding:9px 10px; border:1px solid rgba(255,176,92,.15); border-radius:8px; color:#ffd18c; background:rgba(255,176,92,.09); font-size:10.5px; line-height:1.4; }
+    #status.active { color:#ffafd2; border-color:rgba(255,105,173,.2); background:rgba(255,105,173,.09); }
+    #debug-fingers { margin-top:7px; color:#94889a; font-size:10px; }
+    .hint { margin:8px 0 0; color:#827787; font-size:9.5px; line-height:1.45; }
+    .input_video { display:none; }
+    #camera-preview { position:fixed; z-index:8; right:17px; bottom:17px; width:155px; height:116px; object-fit:cover; transform:scaleX(-1); border:1px solid rgba(255,142,193,.35); border-radius:11px; background:#050308; opacity:.8; box-shadow:0 8px 26px rgba(0,0,0,.35); }
+    #toggle-ui-btn { position:fixed; z-index:20; top:19px; left:19px; width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(255,105,173,.7); border-radius:50%; color:#ff9bc8; background:rgba(15,8,17,.9); cursor:pointer; font-size:17px; }
+    #ui-container:not(.hidden) + #toggle-ui-btn { top:22px; left:325px; width:27px; height:27px; border:0; color:#958394; background:transparent; }
+    /* Local MP3 background music dock */
+    #music-dock {
+      position:fixed; z-index:60; left:18px; bottom:18px; width:min(360px,calc(100vw - 36px));
+      color:#ffedf5; font-family:Inter,"Segoe UI",Arial,sans-serif;
+    }
+    body.photobooth-active #music-dock { display:none; }
+    #music-toggle {
+      display:flex; align-items:center; gap:9px; min-height:43px; padding:9px 15px;
+      border:1px solid rgba(255,186,132,.52); border-radius:999px; cursor:pointer;
+      color:#ffe7d4; background:linear-gradient(135deg,rgba(111,35,55,.96),rgba(45,15,36,.96));
+      box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 18px rgba(255,117,165,.14);
+      font-size:12px; font-weight:800; letter-spacing:.35px; backdrop-filter:blur(12px);
+    }
+    #music-toggle:hover { border-color:rgba(255,221,176,.9); box-shadow:0 8px 30px rgba(0,0,0,.4),0 0 22px rgba(255,150,177,.22); }
+    #music-toggle .music-note { font-size:18px; color:#ffd18e; text-shadow:0 0 10px rgba(255,209,142,.6); }
+    #music-toggle.needs-gesture { border-color:rgba(255,215,140,.9); box-shadow:0 0 0 2px rgba(255,192,112,.12),0 8px 28px rgba(0,0,0,.38); }
+    #music-toggle.needs-gesture .music-note { animation:musicPulse 1.25s ease-in-out infinite alternate; }
+    @keyframes musicPulse { from { transform:scale(1); opacity:.75; } to { transform:scale(1.2); opacity:1; } }
+    #music-panel {
+      display:none; position:absolute; left:0; bottom:53px; width:100%; padding:12px;
+      border:1px solid rgba(255,199,150,.42); border-radius:16px;
+      background:linear-gradient(145deg,rgba(48,17,34,.97),rgba(14,9,22,.97));
+      box-shadow:0 18px 50px rgba(0,0,0,.52),0 0 24px rgba(255,111,163,.13);
+      backdrop-filter:blur(18px);
+    }
+    #music-panel.open { display:block; }
+    .music-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+    .music-track-title { color:#ffe3cb; font-family:Georgia,serif; font-size:14px; line-height:1.3; }
+    .music-track-artist { margin-top:3px; color:#c7aeb6; font-size:10px; line-height:1.35; }
+    #music-close {
+      flex:0 0 auto; width:27px; height:27px; border:1px solid rgba(255,226,201,.24);
+      border-radius:50%; color:#f8d8d5; background:rgba(255,255,255,.07); cursor:pointer;
+    }
+    #background-music { display:block; width:100%; height:40px; margin-top:4px; border-radius:9px; }
+    .music-file-note { margin:8px 2px 0; color:#cbb8c2; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+    .music-file-note.error { color:#ffc0bd; }
+    @media(max-width:600px) {
+      #music-dock { left:10px; bottom:10px; width:min(330px,calc(100vw - 20px)); }
+      #music-panel { bottom:51px; }
+    }
+    .booth-gesture { border-color:rgba(255,205,130,.22) !important; background:rgba(255,197,115,.075) !important; color:#ffe4bd !important; }
+    #photobooth-overlay {
+      position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center;
+      padding:20px; overflow:auto; background:rgba(5,2,10,.46); backdrop-filter:blur(2px);
+    }
+    #photobooth-overlay.active { display:flex; }
+    .booth-shell {
+      width:min(1160px,97vw); max-height:94vh; overflow:auto; border-radius:22px;
+      border:1px solid rgba(255,202,143,.48);
+      background:linear-gradient(145deg,rgba(38,13,25,.96),rgba(13,9,19,.96));
+      box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 35px rgba(255,105,173,.10);
+    }
+    .booth-header {
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      padding:15px 20px; border-bottom:1px solid rgba(255,218,173,.17);
+      background:linear-gradient(90deg,rgba(116,35,51,.42),rgba(34,15,29,.3));
+    }
+    .booth-brand { display:flex; align-items:center; gap:11px; }
+    .booth-brand-icon { font-size:28px; filter:drop-shadow(0 0 9px rgba(255,205,130,.45)); }
+    .booth-title { color:#ffe3c2; font-family:Georgia,serif; font-size:21px; letter-spacing:.8px; }
+    .booth-subtitle { margin-top:3px; color:#cdb4b6; font-size:10px; letter-spacing:1.2px; text-transform:uppercase; }
+    .booth-exit {
+      width:36px; height:36px; border:1px solid rgba(255,220,190,.3); border-radius:50%;
+      color:#f7d6c6; background:rgba(255,255,255,.07); font-size:17px; cursor:pointer;
+    }
+    .booth-content { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr); gap:20px; padding:20px; align-items:center; }
+    .booth-preview-wrap {
+      position:relative; padding:13px; border-radius:15px; overflow:hidden;
+      border:1px solid rgba(255,211,165,.55); background:#e9d7bd;
+      box-shadow:0 12px 38px rgba(0,0,0,.38),inset 0 0 0 4px rgba(255,255,255,.18);
+    }
+    .booth-preview-top,.booth-preview-bottom {
+      display:flex; justify-content:space-between; align-items:center; padding:5px 5px 9px;
+      color:#742d3d; font-family:Georgia,serif; font-size:11px; letter-spacing:1.1px;
+    }
+    .booth-preview-bottom { padding:9px 5px 4px; font-size:10px; letter-spacing:.7px; }
+    #booth-live-canvas { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#09050d; border:3px solid #fff9ef; box-shadow:0 2px 9px rgba(35,10,16,.28); }
+    #booth-live-canvas.camera-ready { background:#09050d; }
+    .booth-camera-loading { color:#7b3342; font:600 14px Arial,sans-serif; text-align:center; }
+    #booth-result-canvas { display:none; width:100%; max-height:66vh; object-fit:contain; background:#eee1cf; border:3px solid #fff9ef; box-shadow:0 2px 9px rgba(35,10,16,.28); }
+    .booth-preview-wrap.show-result #booth-live-canvas { display:none; }
+    .booth-preview-wrap.show-result #booth-result-canvas { display:block; }
+    .booth-controls { color:#f6e7e3; padding:7px 8px; }
+    .booth-kicker { color:#eebf9e; font-size:10px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; }
+    .booth-controls h2 { margin:8px 0; color:#ffe4c7; font-family:Georgia,serif; font-size:28px; font-weight:500; line-height:1.1; }
+    .booth-description { margin:0 0 17px; color:#cbb8c1; font-size:12px; line-height:1.6; }
+    .booth-countdown {
+      display:grid; place-items:center; width:104px; height:104px; margin:8px 0 15px;
+      border-radius:50%; border:1px solid rgba(255,212,166,.55);
+      color:#ffdfb6; background:radial-gradient(circle,rgba(174,66,77,.38),rgba(40,16,29,.22));
+      box-shadow:0 0 24px rgba(255,180,125,.10),inset 0 0 22px rgba(255,180,125,.08);
+      font-family:Georgia,serif; font-size:42px;
+    }
+    .booth-progress { display:flex; gap:7px; margin:10px 0 17px; }
+    .booth-shot-dot { flex:1; height:7px; border-radius:99px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.08); }
+    .booth-shot-dot.done { background:#e7b77e; box-shadow:0 0 10px rgba(255,199,130,.35); }
+    .booth-button {
+      width:100%; margin:6px 0; padding:12px 14px; border-radius:10px; cursor:pointer;
+      font-size:12px; font-weight:800; letter-spacing:.5px; transition:transform .18s,opacity .18s;
+    }
+    .booth-button:hover:not(:disabled) { transform:translateY(-1px); }
+    .booth-button:disabled { opacity:.4; cursor:not-allowed; }
+    .booth-button.primary { border:1px solid #f0c68e; color:#351a21; background:linear-gradient(135deg,#ffe0b0,#dca16f); box-shadow:0 5px 18px rgba(218,150,100,.18); }
+    .booth-button.secondary { border:1px solid rgba(255,212,174,.3); color:#f6daca; background:rgba(255,255,255,.065); }
+    .booth-button.save { border:1px solid rgba(255,166,197,.48); color:#ffe2ed; background:rgba(176,54,91,.24); }
+    .booth-note { margin:12px 0 0; color:#a995a5; font-size:10px; line-height:1.5; }
+    #booth-status { min-height:34px; margin:6px 0; color:#f6d4b8; font-size:11px; line-height:1.45; }
+    @media(max-width:820px) {
+      #photobooth-overlay { padding:8px; align-items:flex-start; }
+      .booth-shell { width:100%; max-height:none; }
+      .booth-content { grid-template-columns:1fr; gap:8px; padding:12px; }
+      .booth-controls { padding:8px 6px 12px; }
+      .booth-controls h2 { font-size:23px; }
+      .booth-countdown { width:72px; height:72px; font-size:32px; }
+      #booth-result-canvas { max-height:none; }
+    }
+
+    @media(max-width:600px) {
+      #ui-container { top:9px; left:9px; width:min(330px,calc(100vw - 18px)); max-height:61vh; padding:13px; }
+      #ui-container:not(.hidden) + #toggle-ui-btn { top:14px; left:auto; right:17px; }
+      #camera-preview { width:108px; height:81px; right:9px; bottom:9px; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <video class="input_video" playsinline></video>
+  <aside id="ui-container">
+    <div class="brand"><span class="brand-icon">🎄</span><h1>Christmas Seed 3D</h1></div>
+    <p class="subtitle">Pink Hologram 360° · Màu ảnh gốc · Điều khiển bằng bàn tay</p>
+    <div class="section-title">Cử chỉ bàn tay</div>
+    <ul class="gesture-list" id="gesture-list">
+      <li data-finger="0"><span class="gesture-icon">✊</span><span>0 ngón · Quả cầu</span></li>
+      <li data-finger="1"><span class="gesture-icon">☝️</span><span>1 ngón · Lời chúc 1</span></li>
+      <li data-finger="2"><span class="gesture-icon">✌️</span><span>2 ngón · Lời chúc 2</span></li>
+      <li data-finger="3"><span class="gesture-icon">🤟</span><span>3 ngón · Lời chúc 3</span></li>
+      <li data-finger="4"><span class="gesture-icon">🖖</span><span>4 ngón · Lời chúc 4</span></li>
+      <li data-finger="5"><span class="gesture-icon">🖐️</span><span>5 ngón · Cây thông ảnh</span></li>
+      <li class="booth-gesture"><span class="gesture-icon">👐</span><span>Hai tay xòe · Photobooth Noel</span></li>
+    </ul>
+    <div class="section-title">Tùy chỉnh câu chúc</div>
+    <div class="message-row"><label for="message-1">1 ngón</label><input id="message-1" type="text" maxlength="28" value="MERRY CHRISTMAS"></div>
+    <div class="message-row"><label for="message-2">2 ngón</label><input id="message-2" type="text" maxlength="28" value="AN LÀNH"></div>
+    <div class="message-row"><label for="message-3">3 ngón</label><input id="message-3" type="text" maxlength="28" value="HẠNH PHÚC"></div>
+    <div class="message-row"><label for="message-4">4 ngón</label><input id="message-4" type="text" maxlength="28" value="BÌNH AN"></div>
+    <div class="section-title">Ảnh ghép thành cây thông</div>
+    <div class="upload-box">
+      <p>Chọn nhiều ảnh JPG, PNG hoặc WEBP. Ảnh sẽ được cắt vuông để làm các seed trên cây thông.</p>
+      <input id="image-upload" type="file" accept="image/*" multiple>
+      <button class="small-button" id="restore-images" type="button">Khôi phục 10 ảnh mẫu</button>
+    </div>
+    <div id="status">Đang tải ảnh mẫu...</div>
+    <div id="debug-fingers">Số ngón: 0 · Nhấn phím 0–5 để thử</div>
+    <p class="hint">Giơ 5 ngón để tạo cây thông; xòe đồng thời hai bàn tay để mở Photobooth Noel. Giữ nguyên khung camera, đặt gọn bên trái để cây thông seed 3D luôn nổi bật bên phải.</p>
+  </aside>
+  <button id="toggle-ui-btn" title="Ẩn/hiện bảng điều khiển">×</button>
+  <div id="canvas-container"></div>
+  <canvas id="camera-preview" width="160" height="120"></canvas>
+
+  <aside id="music-dock" aria-label="Nhạc nền Giáng Sinh">
+    <div id="music-panel" aria-hidden="true">
+      <div class="music-panel-head">
+        <div>
+          <div class="music-track-title">Đêm Giáng Sinh Mùa Hạ</div>
+          <div class="music-track-artist">Bùi Trường Linh · BigDaddy · Phúc Du · Đỗ Nam Sơn</div>
+        </div>
+        <button id="music-close" type="button" title="Thu nhỏ trình phát">×</button>
+      </div>
+      <audio
+        id="background-music"
+        controls
+        autoplay
+        loop
+        playsinline
+        preload="auto"
+        src="./DEM-GIANG-SINH-MUA-HA-ANH-TRAI-SAY-HI-buitruonglinh-BigDaddy-Phuc-Du-Do-Nam-Son.mp3">
+        Trình duyệt không hỗ trợ phát âm thanh HTML5.
+      </audio>
+      <p id="music-file-note" class="music-file-note">Đặt file MP3 cùng thư mục với index.html. Bấm nút nhạc để phát.</p>
+    </div>
+    <button id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel">
+      <span class="music-note">♫</span><span class="music-label">NHẠC NỀN GIÁNG SINH</span><span aria-hidden="true">▴</span>
+    </button>
+  </aside>
+
+  <section id="photobooth-overlay" aria-hidden="true">
+    <div class="booth-shell">
+      <header class="booth-header">
+        <div class="booth-brand">
+          <span class="booth-brand-icon">🎄</span>
+          <div><div class="booth-title">Christmas Photo Booth</div><div class="booth-subtitle">HD seed backdrop · North Pole memories · 4 shots</div></div>
+        </div>
+        <button class="booth-exit" id="booth-exit" title="Thoát photobooth">✕</button>
+      </header>
+      <div class="booth-content">
+        <div class="booth-preview-wrap" id="booth-preview-wrap">
+          <div class="booth-preview-top"><span>✦ MERRY CHRISTMAS ✦</span><span>NOËL 2026</span></div>
+          <canvas id="booth-live-canvas" width="1280" height="960"></canvas>
+          <canvas id="booth-result-canvas" width="2400" height="3000"></canvas>
+          <div class="booth-preview-bottom"><span>CHRISTMAS SEED 3D</span><span>✧ HOLIDAY MEMORIES ✧</span></div>
+        </div>
+        <div class="booth-controls">
+          <div class="booth-kicker">A little Christmas magic</div>
+          <h2>Ghi lại khoảnh khắc Noel</h2>
+          <p class="booth-description">Camera hiển thị trực tiếp trong khung lớn hơn, luôn đồng bộ với webcam. Khung đặt lệch trái để vẫn chừa cây thông 3D và các seed ảnh ở bên phải.</p>
+          <div class="booth-countdown" id="booth-countdown">🎅</div>
+          <div class="booth-progress" id="booth-progress">
+            <span class="booth-shot-dot"></span><span class="booth-shot-dot"></span><span class="booth-shot-dot"></span><span class="booth-shot-dot"></span>
+          </div>
+          <div id="booth-status">Đưa người vào khung hình, sau đó nhấn chụp bộ ảnh.</div>
+          <button class="booth-button primary" id="booth-capture">📸 CHỤP BỘ 4 ẢNH</button>
+          <button class="booth-button save" id="booth-save" disabled>↓ LƯU ẢNH PNG</button>
+          <button class="booth-button secondary" id="booth-retake" disabled>↻ CHỤP LẠI</button>
+          <p class="booth-note">Đứng trong khung camera lớn bên trái; hình live lấy trực tiếp từ webcam và cập nhật liên tục, cây thông vẫn hiện ở bên phải.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ============================================================
+    // CẤU HÌNH
+    // ============================================================
+    const DEFAULT_IMAGES = ['./anh1.jpg','./anh2.jpg','./anh3.jpg','./anh4.jpg','./anh5.jpg','./anh6.jpg','./anh7.jpg','./anh8.jpg','./anh9.jpg','./anh10.jpg'];
+    const TOTAL_PARTICLES = 8100;
+    const PHOTO_PARTICLES = 240; // Ít thẻ ảnh hơn, nhưng mỗi ảnh lớn và dễ nhận diện hơn.
+    const PHOTO_TILE_SIZE = 20.5; // Ảnh đủ lớn và được trải đều quanh toàn bộ tán cây.
+    const HOLO_CYAN = 0x83f7ff;
+    const HOLO_PINK = 0xff6fbd;
+    const PINK = 0xff68ad;
+    const messages = { 1:'MERRY CHRISTMAS', 2:'AN LÀNH', 3:'HẠNH PHÚC', 4:'BÌNH AN' };
+    let lastFingerCount = 0;
+    let loadedPhotoTextures = [];
+    let particleGroups = [];
+    let treeSequence = null;
+
+    const statusDiv = document.getElementById('status');
+    const debugDiv = document.getElementById('debug-fingers');
+    const uiContainer = document.getElementById('ui-container');
+    const toggleBtn = document.getElementById('toggle-ui-btn');
+    const gestureItems = [...document.querySelectorAll('#gesture-list li')];
+    const imageUpload = document.getElementById('image-upload');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicPanel = document.getElementById('music-panel');
+    const musicClose = document.getElementById('music-close');
+    const backgroundMusic = document.getElementById('background-music');
+    const musicFileNote = document.getElementById('music-file-note');
+
+    const musicLabel = musicToggle.querySelector('.music-label');
+    let musicStarted = false;
+    let musicFileMissing = false;
+
+    function setMusicPanelOpen(open) {
+      musicPanel.classList.toggle('open', open);
+      musicPanel.setAttribute('aria-hidden', String(!open));
+      musicToggle.setAttribute('aria-expanded', String(open));
+      musicToggle.querySelector('span:last-child').textContent = open ? '▾' : '▴';
+      if (open && backgroundMusic.paused && !musicFileMissing) {
+        // A button click is a valid user gesture on browsers that block audible autoplay.
+        tryStartBackgroundMusic('button');
+      }
+    }
+
+    function markMusicStarted() {
+      musicStarted = true;
+      musicToggle.classList.remove('needs-gesture');
+      musicLabel.textContent = 'NHẠC NỀN ĐANG PHÁT';
+      musicFileNote.textContent = 'Nhạc nền đang phát. Bạn có thể chỉnh âm lượng hoặc tạm dừng ở đây.';
+      musicFileNote.classList.remove('error');
+      document.removeEventListener('pointerdown', onFirstUserGesture, true);
+      document.removeEventListener('touchstart', onFirstUserGesture, true);
+      document.removeEventListener('keydown', onFirstUserGesture, true);
+    }
+
+    function showAutoplayBlocked() {
+      if (musicFileMissing || musicStarted) return;
+      musicToggle.classList.add('needs-gesture');
+      musicLabel.textContent = 'CHẠM ĐỂ BẬT NHẠC';
+      musicFileNote.textContent = 'Trình duyệt đang chặn tự phát có tiếng. Chỉ cần chạm/click hoặc nhấn một phím bất kỳ trên trang để bật nhạc.';
+      musicFileNote.classList.remove('error');
+    }
+
+    async function tryStartBackgroundMusic(source = 'autoplay') {
+      if (musicStarted || musicFileMissing || !backgroundMusic.paused) return;
+      try {
+        const request = backgroundMusic.play();
+        if (request && typeof request.then === 'function') await request;
+        markMusicStarted();
+      } catch (error) {
+        // Chrome/Edge/Safari may reject audible autoplay until the first user gesture.
+        showAutoplayBlocked();
+      }
+    }
+
+    function onFirstUserGesture() {
+      tryStartBackgroundMusic('gesture');
+    }
+
+    backgroundMusic.loop = true;
+    backgroundMusic.autoplay = true;
+    backgroundMusic.preload = 'auto';
+    backgroundMusic.volume = 0.62;
+    backgroundMusic.addEventListener('playing', markMusicStarted);
+    backgroundMusic.addEventListener('error', () => {
+      musicFileMissing = true;
+      musicToggle.classList.remove('needs-gesture');
+      musicLabel.textContent = 'KHÔNG TÌM THẤY FILE NHẠC';
+      musicFileNote.textContent = 'Đặt đúng file MP3 cạnh index.html: DEM-GIANG-SINH-MUA-HA-ANH-TRAI-SAY-HI-buitruonglinh-BigDaddy-Phuc-Du-Do-Nam-Son.mp3';
+      musicFileNote.classList.add('error');
+    });
+    backgroundMusic.addEventListener('canplay', () => {
+      if (!musicStarted && !musicFileMissing) {
+        musicFileNote.textContent = 'Đã nhận file MP3. Trang đang thử tự phát nhạc nền.';
+        musicFileNote.classList.remove('error');
+      }
+    });
+    backgroundMusic.addEventListener('pause', () => {
+      if (!backgroundMusic.ended && musicStarted) {
+        musicLabel.textContent = 'NHẠC NỀN ĐANG TẠM DỪNG';
+      }
+    });
+    musicToggle.addEventListener('click', () => setMusicPanelOpen(!musicPanel.classList.contains('open')));
+    musicClose.addEventListener('click', () => setMusicPanelOpen(false));
+
+    // Attempt audible autoplay as soon as the page is initialized.
+    // If browser policy blocks it, the first click/touch/key anywhere starts it automatically.
+    document.addEventListener('pointerdown', onFirstUserGesture, true);
+    document.addEventListener('touchstart', onFirstUserGesture, true);
+    document.addEventListener('keydown', onFirstUserGesture, true);
+    if (document.readyState === 'complete') {
+      tryStartBackgroundMusic('page-load');
+    } else {
+      window.addEventListener('load', () => tryStartBackgroundMusic('page-load'), {once:true});
+      // Also try immediately; media can start before the complete event if already cached.
+      tryStartBackgroundMusic('page-init');
+    }
+
+    const currentPositions = new Float32Array(TOTAL_PARTICLES * 3);
+    const targetPositions = new Float32Array(TOTAL_PARTICLES * 3);
+
+    // Photobooth state: two open palms activate the new mode.
+    const boothOverlay = document.getElementById('photobooth-overlay');
+    const boothPreviewWrap = document.getElementById('booth-preview-wrap');
+    const boothLiveCanvas = document.getElementById('booth-live-canvas');
+    const boothLiveCtx = boothLiveCanvas.getContext('2d', {alpha:false});
+    boothLiveCtx.imageSmoothingEnabled = true;
+    boothLiveCtx.imageSmoothingQuality = 'high';
+    const boothResultCanvas = document.getElementById('booth-result-canvas');
+    const boothResultCtx = boothResultCanvas.getContext('2d');
+    boothResultCtx.imageSmoothingEnabled = true;
+    boothResultCtx.imageSmoothingQuality = 'high';
+    const boothCountdown = document.getElementById('booth-countdown');
+    const boothStatus = document.getElementById('booth-status');
+    const boothCaptureBtn = document.getElementById('booth-capture');
+    const boothSaveBtn = document.getElementById('booth-save');
+    const boothRetakeBtn = document.getElementById('booth-retake');
+    const boothProgressDots = [...document.querySelectorAll('.booth-shot-dot')];
+    const boothPersonCanvas = document.createElement('canvas');
+    boothPersonCanvas.width = boothLiveCanvas.width;
+    boothPersonCanvas.height = boothLiveCanvas.height;
+    const boothPersonCtx = boothPersonCanvas.getContext('2d', {alpha:true, willReadFrequently:true});
+    boothPersonCtx.imageSmoothingEnabled = true;
+    boothPersonCtx.imageSmoothingQuality = 'high';
+
+    // Mask được xử lý ở độ phân giải trung gian trước khi upscale và feather cạnh.
+    // Cách này giảm răng cưa do mask segmentation thấp hơn độ phân giải webcam.
+    const BOOTH_MASK_WIDTH = 640;
+    const BOOTH_MASK_HEIGHT = 480;
+    const boothMaskRawCanvas = document.createElement('canvas');
+    boothMaskRawCanvas.width = BOOTH_MASK_WIDTH;
+    boothMaskRawCanvas.height = BOOTH_MASK_HEIGHT;
+    const boothMaskRawCtx = boothMaskRawCanvas.getContext('2d', {willReadFrequently:true});
+    const boothMaskTemporalCanvas = document.createElement('canvas');
+    boothMaskTemporalCanvas.width = BOOTH_MASK_WIDTH;
+    boothMaskTemporalCanvas.height = BOOTH_MASK_HEIGHT;
+    const boothMaskTemporalCtx = boothMaskTemporalCanvas.getContext('2d', {willReadFrequently:true});
+    const boothMaskFeatherCanvas = document.createElement('canvas');
+    boothMaskFeatherCanvas.width = boothLiveCanvas.width;
+    boothMaskFeatherCanvas.height = boothLiveCanvas.height;
+    const boothMaskFeatherCtx = boothMaskFeatherCanvas.getContext('2d');
+    boothMaskFeatherCtx.imageSmoothingEnabled = true;
+    boothMaskFeatherCtx.imageSmoothingQuality = 'high';
+    let boothMaskHistory = null;
+    let boothMaskHistoryValid = false;
+
+    let photoboothMode = false;
+    let pendingBoothEntry = false;
+    let boothGestureLatched = false;
+    let boothCandidateSince = 0;
+    let advancedMatting = null;
+    let advancedMattingLoadPromise = null;
+    let advancedMattingReady = false;
+    let advancedMattingBusy = false;
+    let advancedMattingProgress = '';
+    let lastBoothPreviewAt = 0;
+    let boothBackgroundImage = null;
+    let boothBackgroundReady = false;
+    let boothSavedTreeTransform = null;
+    let boothPreviewReady = false;
+    let boothCaptureRunning = false;
+    let boothCaptureToken = 0;
+    let boothShots = [];
+
+    toggleBtn.addEventListener('click', () => {
+      uiContainer.classList.toggle('hidden');
+      toggleBtn.textContent = uiContainer.classList.contains('hidden') ? '☰' : '×';
+    });
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`message-${i}`).addEventListener('input', event => {
+        messages[i] = event.target.value.trim() || 'MERRY CHRISTMAS';
+        if (lastFingerCount === i) updateMorphTarget('text', messages[i]);
+      });
+    }
+
+    // ============================================================
+    // THREE.JS: nền tối, bụi sao, ánh sáng hạt mềm
+    // ============================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030208);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 3000);
+    camera.position.set(0, 0, 620);
+    const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false, preserveDrawingBuffer:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Xuất màu theo sRGB để ảnh giữ đúng màu đã lưu trong JPG/PNG/WEBP.
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+    const particleRoot = new THREE.Group();
+    scene.add(particleRoot);
+
+    function createGlowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32,32,0,32,32,31);
+      // Lõi sáng rõ hơn, quầng sáng rộng hơn để hạt không chìm trên nền đen.
+      gradient.addColorStop(0,'rgba(255,255,255,1)');
+      gradient.addColorStop(.13,'rgba(255,255,255,1)');
+      gradient.addColorStop(.32,'rgba(255,255,255,.86)');
+      gradient.addColorStop(.55,'rgba(255,255,255,.48)');
+      gradient.addColorStop(.80,'rgba(255,255,255,.16)');
+      gradient.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0,0,64,64);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+    const glowTexture = createGlowTexture();
+
+    // Bảng màu hồng nhiều sắc độ. Trắng/hồng phấn chỉ làm điểm sáng, không lấn át màu hồng.
+    const pinkPalette = [
+      new THREE.Color(0xff2f91), new THREE.Color(0xff4fa3),
+      new THREE.Color(0xff69b4), new THREE.Color(0xff86c5),
+      new THREE.Color(0xffacd5), new THREE.Color(0xf05acb),
+      new THREE.Color(0xffc9e3), new THREE.Color(0xffe6f2)
+    ];
+    function makePinkColors(count) {
+      const colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const r = Math.random();
+        // Ưu tiên hồng neon/hồng cánh sen; chỉ giữ một ít hồng phấn làm điểm bắt sáng.
+        const index = r < .25 ? 0 : r < .48 ? 1 : r < .70 ? 2 : r < .83 ? 3 : r < .91 ? 5 : r < .97 ? 4 : r < .99 ? 6 : 7;
+        const color = pinkPalette[index].clone().multiplyScalar(.96 + Math.random() * .38);
+        colors[i*3] = color.r;
+        colors[i*3+1] = color.g;
+        colors[i*3+2] = color.b;
+      }
+      return colors;
+    }
+
+    // Lớp bụi nền tĩnh rất nhỏ, tạo chiều sâu nhưng không thay cho 8.100 hạt chính.
+    function makeAmbientStars(count) {
+      const positions = new Float32Array(count * 3);
+      for (let i=0;i<count;i++) {
+        positions[i*3] = (Math.random()-.5) * 1500;
+        positions[i*3+1] = (Math.random()-.5) * 900;
+        positions[i*3+2] = -180 - Math.random()*450;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
+      const material = new THREE.PointsMaterial({ map:glowTexture, color:0xffa4cb, size:2.0, transparent:true, opacity:.68, blending:THREE.AdditiveBlending, depthWrite:false });
+      return new THREE.Points(geometry,material);
+    }
+    scene.add(makeAmbientStars(620));
+
+    // ============================================================
+    // TẢI / CẮT ẢNH THÀNH TEXTURE VUÔNG
+    // ============================================================
+    function loadPhotoTexture(url) {
+      return new Promise(resolve => {
+        new THREE.TextureLoader().load(url, source => {
+          try {
+            const image = source.image;
+            const photoSize = 256;
+            const frame = 12;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = photoSize + frame * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // Cắt vuông như trước, nhưng KHÔNG chỉnh brightness/saturation/contrast,
+            // KHÔNG phủ màu hologram và KHÔNG vẽ scanline lên vùng ảnh.
+            // Vì vậy màu da, tóc, quần áo và nền được giữ theo ảnh gốc.
+            const scale = Math.max(photoSize / image.width, photoSize / image.height);
+            const cropW = photoSize / scale;
+            const cropH = photoSize / scale;
+            const sx = (image.width - cropW) / 2;
+            const sy = (image.height - cropH) / 2;
+            ctx.drawImage(image, sx, sy, cropW, cropH, frame, frame, photoSize, photoSize);
+
+            // Hologram chỉ nằm ở phần viền trong suốt bên ngoài, không phủ lên ảnh.
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'rgba(105,245,255,.65)';
+            ctx.strokeStyle = 'rgba(105,245,255,.98)';
+            ctx.lineWidth = 2.2;
+            ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255,105,190,.92)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+            // Các góc HUD nhỏ, nằm ngoài vùng ảnh để không làm lệch màu nội dung.
+            const left = frame - 2;
+            const top = frame - 2;
+            const right = frame + photoSize + 2;
+            const bottom = frame + photoSize + 2;
+            const corner = 19;
+            ctx.strokeStyle = 'rgba(225,255,255,.98)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(left, top + corner); ctx.lineTo(left, top); ctx.lineTo(left + corner, top);
+            ctx.moveTo(right - corner, top); ctx.lineTo(right, top); ctx.lineTo(right, top + corner);
+            ctx.moveTo(left, bottom - corner); ctx.lineTo(left, bottom); ctx.lineTo(left + corner, bottom);
+            ctx.moveTo(right - corner, bottom); ctx.lineTo(right, bottom); ctx.lineTo(right, bottom - corner);
+            ctx.stroke();
+            ctx.restore();
+
+            const texture = new THREE.CanvasTexture(canvas);
+            // Ảnh nguồn là sRGB; giữ đúng metadata màu khi đưa vào Three.js.
+            texture.encoding = THREE.sRGBEncoding;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.generateMipmaps = true;
+            texture.needsUpdate = true;
+            source.dispose();
+            resolve(texture);
+          } catch (error) {
+            console.warn('Không xử lý được ảnh', error);
+            source.dispose();
+            resolve(null);
+          }
+        }, undefined, error => {
+          console.warn('Không tải được ảnh', url, error);
+          resolve(null);
+        });
+      });
+    }
+
+    function clearParticleGroups() {
+      particleGroups.forEach(group => {
+        particleRoot.remove(group.mesh);
+        group.mesh.geometry.dispose();
+        group.mesh.material.dispose();
+      });
+      particleGroups = [];
+    }
+
+    function buildParticleGroups(textures) {
+      clearParticleGroups();
+      const validTextures = textures.filter(Boolean);
+      const photoCount = validTextures.length ? PHOTO_PARTICLES : 0;
+      const configs = [];
+      if (photoCount) {
+        const perPhoto = Math.floor(photoCount / validTextures.length);
+        let assigned = 0;
+        validTextures.forEach((texture,index) => {
+          const count = index === validTextures.length-1 ? photoCount-assigned : perPhoto;
+          configs.push({ kind:'photo', texture, count });
+          assigned += count;
+        });
+      }
+      if (TOTAL_PARTICLES-photoCount > 0) configs.push({ kind:'spark', texture:null, count:TOTAL_PARTICLES-photoCount });
+
+      let startIndex = 0;
+      configs.forEach(config => {
+        const positions = new Float32Array(config.count * 3);
+        for (let i=0;i<config.count;i++) {
+          const idx = i*3;
+          const x = (Math.random()-.5)*850;
+          const y = (Math.random()-.5)*620;
+          const z = (Math.random()-.5)*400;
+          positions[idx]=x; positions[idx+1]=y; positions[idx+2]=z;
+          const global = (startIndex+i)*3;
+          currentPositions[global]=targetPositions[global]=x;
+          currentPositions[global+1]=targetPositions[global+1]=y;
+          currentPositions[global+2]=targetPositions[global+2]=z;
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+        geometry.setAttribute('color',new THREE.BufferAttribute(makePinkColors(config.count),3));
+        const material = new THREE.PointsMaterial({
+          size:2.35, map:glowTexture, color:0xffffff, vertexColors:true,
+          transparent:true, opacity:.98, blending:THREE.AdditiveBlending,
+          depthWrite:false, sizeAttenuation:true
+        });
+        const mesh = new THREE.Points(geometry,material);
+        // Các thẻ ảnh nằm ở lớp trước, tránh bị bụi hồng che mất.
+        mesh.renderOrder = config.kind === 'photo' ? 5 : 1;
+        particleRoot.add(mesh);
+        particleGroups.push({ mesh, kind:config.kind, originalTexture:config.texture, startIndex, count:config.count });
+        startIndex += config.count;
+      });
+    }
+
+    async function loadDefaultImages() {
+      statusDiv.classList.remove('active');
+      statusDiv.textContent = 'Đang tải 10 ảnh mẫu...';
+      const textures = (await Promise.all(DEFAULT_IMAGES.map(loadPhotoTexture))).filter(Boolean);
+      const old = loadedPhotoTextures;
+      loadedPhotoTextures = textures;
+      buildParticleGroups(loadedPhotoTextures);
+      old.forEach(texture => texture.dispose());
+      statusDiv.textContent = textures.length ? `Đã tải ${textures.length} ảnh mẫu. Sẵn sàng nhận diện bàn tay.` : 'Không tải được ảnh mẫu. Bạn có thể chọn ảnh từ máy tính.';
+      setGestureMode(lastFingerCount,false);
+    }
+
+    async function loadCustomImages(files) {
+      const selected = [...files].filter(file => file.type.startsWith('image/')).slice(0,24);
+      if (!selected.length) return;
+      statusDiv.textContent = `Đang xử lý ${selected.length} ảnh...`;
+      statusDiv.classList.remove('active');
+      const urls = selected.map(file => URL.createObjectURL(file));
+      const textures = (await Promise.all(urls.map(loadPhotoTexture))).filter(Boolean);
+      urls.forEach(url => URL.revokeObjectURL(url));
+      if (!textures.length) {
+        statusDiv.textContent = 'Không đọc được ảnh. Hãy thử JPG, PNG hoặc WEBP.';
+        return;
+      }
+      const old = loadedPhotoTextures;
+      loadedPhotoTextures = textures;
+      buildParticleGroups(loadedPhotoTextures);
+      old.forEach(texture => texture.dispose());
+      statusDiv.textContent = `Đã thay bằng ${textures.length} ảnh của bạn. Xòe 5 ngón để ghép cây thông.`;
+      setGestureMode(lastFingerCount,false);
+    }
+    imageUpload.addEventListener('change',event => loadCustomImages(event.target.files));
+    document.getElementById('restore-images').addEventListener('click',() => { imageUpload.value=''; loadDefaultImages(); });
+
+    // ============================================================
+    // TẠO HÌNH HẠT: CẦU, CHỮ + BỤI SAO TOÀN KHUNG, CÂY THÔNG
+    // ============================================================
+    function createSphereTarget() {
+      const result=[];
+      const radius=112;
+      const golden=Math.PI*(3-Math.sqrt(5));
+      for (let i=0;i<TOTAL_PARTICLES;i++) {
+        const y=1-(i/(TOTAL_PARTICLES-1))*2;
+        const ring=Math.sqrt(Math.max(0,1-y*y));
+        const angle=golden*i;
+        result.push({x:Math.cos(angle)*ring*radius,y:y*radius,z:Math.sin(angle)*ring*radius});
+      }
+      return result;
+    }
+
+    function createTextTarget(text) {
+      const canvas=document.createElement('canvas');
+      canvas.width=1800; canvas.height=500;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      const lines=(text || 'MERRY CHRISTMAS').toUpperCase().split('|').slice(0,2);
+      let fontSize=190;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font=`900 ${fontSize}px Arial, "Segoe UI", sans-serif`;
+      const measured=Math.max(...lines.map(line=>ctx.measureText(line).width));
+      if (measured>1600) fontSize*=1600/measured;
+      ctx.font=`900 ${fontSize}px Arial, "Segoe UI", sans-serif`;
+      const lineHeight=fontSize*1.12;
+      const firstY=canvas.height/2-(lines.length-1)*lineHeight/2;
+      ctx.fillStyle='#fff';
+      lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,firstY+i*lineHeight));
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      const sampled=[];
+      let minX=canvas.width,minY=canvas.height,maxX=0,maxY=0;
+      const step=4;
+      for(let y=0;y<canvas.height;y+=step) for(let x=0;x<canvas.width;x+=step) {
+        if(data[(y*canvas.width+x)*4+3]>100) {
+          sampled.push({x,y});
+          minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);
+        }
+      }
+      if(!sampled.length) return createSphereTarget();
+      const width=Math.max(1,maxX-minX), height=Math.max(1,maxY-minY);
+      const scale=Math.min(470/width,180/height);
+      const textCount=Math.floor(TOTAL_PARTICLES*.46); // 46% hạt tạo nét chữ ở trung tâm.
+      const result=new Array(TOTAL_PARTICLES);
+      for(let i=0;i<textCount;i++) {
+        const p=sampled[Math.floor(Math.random()*sampled.length)];
+        result[i]={
+          x:(p.x-(minX+maxX)/2)*scale,
+          y:-((p.y-(minY+maxY)/2)*scale),
+          z:(Math.random()-.5)*22
+        };
+      }
+
+      // 54% hạt còn lại rải khắp vùng nhìn thấy, tạo lớp bụi sao xung quanh chữ.
+      // Một phần nhỏ được kéo gần tâm để đám hạt dày hơn quanh dòng chữ như video tham chiếu.
+      const halfHeight=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const halfWidth=halfHeight*camera.aspect;
+      for(let i=textCount;i<TOTAL_PARTICLES;i++) {
+        let x,y;
+        if(Math.random()<.22) {
+          // Phần bụi lấp lánh gần chữ, phân bố kiểu đám mây mềm.
+          x=(Math.random()+Math.random()-1)*halfWidth*.82;
+          y=(Math.random()+Math.random()-1)*halfHeight*.72;
+        } else {
+          x=(Math.random()-.5)*halfWidth*1.92;
+          y=(Math.random()-.5)*halfHeight*1.88;
+        }
+        result[i]={x,y,z:(Math.random()-.5)*300};
+      }
+      // Xáo trộn thứ tự để các nhóm texture không bị phân vùng chỉ theo chữ hay nền.
+      for(let i=result.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [result[i],result[j]]=[result[j],result[i]];
+      }
+      return result;
+    }
+
+    // Phân tầng vị trí ảnh theo thứ tự đã xáo trộn: mỗi nhóm ảnh xuất hiện
+    // từ đỉnh xuống chân cây, đồng thời góc phương vị phủ đủ 360 độ quanh trục.
+    const photoTreeLevels = new Float32Array(PHOTO_PARTICLES);
+    for (let i = 0; i < PHOTO_PARTICLES; i++) photoTreeLevels[i] = (i + Math.random()) / PHOTO_PARTICLES;
+    for (let i = PHOTO_PARTICLES - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [photoTreeLevels[i], photoTreeLevels[j]] = [photoTreeLevels[j], photoTreeLevels[i]];
+    }
+
+    function createTreeTarget() {
+      const points=[];
+      const golden=Math.PI*(3-Math.sqrt(5));
+      for(let i=0;i<TOTAL_PARTICLES;i++) {
+        const isPhoto = i < PHOTO_PARTICLES;
+        const t = isPhoto
+          ? photoTreeLevels[i]
+          : (i - PHOTO_PARTICLES + Math.random()) / Math.max(1, TOTAL_PARTICLES - PHOTO_PARTICLES);
+        const y=178-t*350;
+        // Tán cây có các tầng mềm nhưng không tạo khoảng trống ngang quá lớn.
+        const tierWave=.88+.12*Math.pow(Math.max(0,Math.sin(t*Math.PI*10)),.55);
+        const maxRadius=10+t*160;
+        // Góc vàng tạo phân bố đều, không dồn ảnh vào một mặt hoặc thành một cột.
+        // Mỗi nhóm ảnh liên tiếp vẫn phủ quanh chu vi nhờ góc quay không tuần hoàn.
+        const angle=i*golden;
+        let radius;
+        let x,z;
+        if(isPhoto) {
+          // Đặt ảnh trên mặt nón 360°: X và Z có bán kính tương đương.
+          // Nhờ vậy mặt sau cũng có ảnh; khi cây quay, ảnh ở mọi phía lần lượt lộ ra.
+          radius=maxRadius*(.94+Math.random()*.055)*tierWave;
+          x=Math.cos(angle)*radius;
+          z=Math.sin(angle)*radius*.96;
+        } else {
+          // Hạt hồng phủ phần lõi theo thể tích tròn, không ép cây thành một tấm phẳng.
+          radius=maxRadius*Math.sqrt(Math.random())*.90*tierWave;
+          const depthAngle=angle + (Math.random()-.5)*.24;
+          x=Math.cos(depthAngle)*radius;
+          z=Math.sin(depthAngle)*radius*.92;
+        }
+        points.push({x,y:y+Math.sin(angle*2.5)*1.4,z});
+      }
+      return points;
+    }
+
+    const treeDecorations=new THREE.Group();
+    treeDecorations.visible=false;
+    particleRoot.add(treeDecorations);
+    function buildTreeDecorations() {
+      const starShape=new THREE.Shape();
+      for(let i=0;i<10;i++) {
+        const r=i%2===0?18:8;
+        const a=Math.PI/2+i*Math.PI/5;
+        const x=Math.cos(a)*r,y=Math.sin(a)*r;
+        if(i===0) starShape.moveTo(x,y); else starShape.lineTo(x,y);
+      }
+      starShape.closePath();
+      const star=new THREE.Mesh(new THREE.ShapeGeometry(starShape),new THREE.MeshBasicMaterial({color:0xffd36e,side:THREE.DoubleSide}));
+      star.position.set(0,195,0); treeDecorations.add(star);
+      const trunk=new THREE.Mesh(new THREE.BoxGeometry(27,37,24),new THREE.MeshBasicMaterial({color:0x80502f}));
+      trunk.position.set(0,-190,0); treeDecorations.add(trunk);
+      const garlandPoints=[],lightPositions=[];
+      for(let i=0;i<=260;i++) {
+        const t=.04+(i/260)*.91;
+        const r=(9+151*t)*.9, a=t*Math.PI*12;
+        const x=Math.cos(a)*r,y=174-t*345,z=Math.sin(a)*r*.92;
+        garlandPoints.push(new THREE.Vector3(x,y,z));
+        if(i%4===0) lightPositions.push(x,y,z+1.5);
+      }
+      const lineGeometry=new THREE.BufferGeometry().setFromPoints(garlandPoints);
+      treeDecorations.add(new THREE.Line(lineGeometry,new THREE.LineBasicMaterial({color:0xf6cd79,transparent:true,opacity:.58})));
+
+      const lightGeometry=new THREE.BufferGeometry();
+      lightGeometry.setAttribute('position',new THREE.Float32BufferAttribute(lightPositions,3));
+      treeDecorations.add(new THREE.Points(lightGeometry,new THREE.PointsMaterial({map:glowTexture,color:0xffd58a,size:4.5,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false})));
+      const ornamentColors=[0xff5d98,0xffd66e,0x7bdfff,0xffe8f2];
+      for(let i=0;i<24;i++) {
+        const t=.18+(i%7)/8, angle=i*2.39996;
+        const radius=(9+151*t)*(.82+Math.random()*.14);
+        const ornament=new THREE.Mesh(new THREE.SphereGeometry(3,10,10),new THREE.MeshBasicMaterial({color:ornamentColors[i%ornamentColors.length]}));
+        ornament.position.set(Math.cos(angle)*radius,174-t*345,Math.sin(angle)*radius*.92);
+        treeDecorations.add(ornament);
+      }
+    }
+    buildTreeDecorations();
+
+    function writeTargets(points) {
+      for(let i=0;i<TOTAL_PARTICLES;i++) {
+        const idx=i*3,p=points[i];
+        targetPositions[idx]=p.x; targetPositions[idx+1]=p.y; targetPositions[idx+2]=p.z||0;
+      }
+    }
+    function createBurstTarget() {
+      const result=[];
+      const halfHeight=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const halfWidth=halfHeight*camera.aspect;
+      const rootScale=particleRoot.scale.x || 1;
+
+      // Ảnh bung thành một collage dày: 240 thẻ được xếp theo lưới phủ gần hết khung hình,
+      // sau đó xáo vị trí để các ảnh khác nhau trộn đều, không tạo thành hàng theo từng file.
+      const columns=Math.ceil(Math.sqrt(PHOTO_PARTICLES*camera.aspect));
+      const rows=Math.ceil(PHOTO_PARTICLES/columns);
+      const spreadWidth=halfWidth*1.78;
+      const spreadHeight=halfHeight*1.70;
+      const cellWidth=spreadWidth/columns;
+      const cellHeight=spreadHeight/rows;
+      const photoOrder=Array.from({length:PHOTO_PARTICLES},(_,i)=>i);
+      for(let i=photoOrder.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [photoOrder[i],photoOrder[j]]=[photoOrder[j],photoOrder[i]];
+      }
+
+      for(let i=0;i<TOTAL_PARTICLES;i++) {
+        if(i<PHOTO_PARTICLES) {
+          const slot=photoOrder[i];
+          const col=slot%columns;
+          const row=Math.floor(slot/columns);
+          const x=((col+.5)/columns-.5)*spreadWidth + halfWidth*.08;
+          const y=(.5-(row+.5)/rows)*spreadHeight;
+          // Jitter rất nhẹ: ảnh không xếp cứng như bảng, nhưng vẫn gần nhau và dễ xem.
+          const jitterX=(Math.random()-.5)*cellWidth*.12;
+          const jitterY=(Math.random()-.5)*cellHeight*.12;
+          result.push({
+            x:(x+jitterX)/rootScale,
+            y:(y+jitterY)/rootScale,
+            z:(Math.random()-.5)*34/rootScale
+          });
+        } else {
+          // Hạt hồng phụ tỏa phía sau collage ảnh, tạo nền bụi sao mà không lấn át ảnh.
+          const angle=Math.random()*Math.PI*2;
+          const radius=.22+Math.sqrt(Math.random())*.96;
+          result.push({
+            x:Math.cos(angle)*halfWidth*radius*1.12/rootScale,
+            y:Math.sin(angle)*halfHeight*radius*1.12/rootScale,
+            z:(-90-Math.random()*210)/rootScale
+          });
+        }
+      }
+      return result;
+    }
+
+    function getBurstPhotoSize() {
+      // Ảnh gần kín từng ô nhưng vẫn co hợp lý trên màn hình dọc.
+      const halfHeight=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const rows=Math.ceil(PHOTO_PARTICLES/Math.ceil(Math.sqrt(PHOTO_PARTICLES*camera.aspect)));
+      const cellPixels=(halfHeight*1.70)*(window.innerHeight/(2*halfHeight))/rows;
+      return Math.max(30,Math.min(58,cellPixels*.90));
+    }
+
+    function applyParticleAppearance(mode) {
+      const tree=mode==='tree';
+      particleGroups.forEach(group=>{
+        const m=group.mesh.material;
+        if(tree && group.kind==='photo' && group.originalTexture) {
+          m.map=group.originalTexture; m.color.setHex(0xffffff); m.vertexColors=false;
+          // 300 thẻ ảnh lớn, phân bố đều, không bị hạt phía sau che mất.
+          m.size=PHOTO_TILE_SIZE; m.opacity=1; m.blending=THREE.NormalBlending;
+          // Có kiểm tra/ghi depth: ảnh ở mặt trước che ảnh ở mặt sau khi trùng góc nhìn.
+          // Khi cây quay, lớp ảnh phía sau sẽ lần lượt hiện ra, tạo cảm giác khối tròn thật.
+          m.alphaTest=.001; m.depthTest=true; m.depthWrite=true;
+        } else if(tree) {
+          // Hạt phụ màu hồng neon sáng hơn, vẫn giữ ảnh làm lớp chính của cây.
+          m.map=glowTexture; m.color.setHex(0xff4ba9); m.vertexColors=false;
+          m.size=4.4; m.opacity=.96; m.blending=THREE.AdditiveBlending; m.alphaTest=0;
+          m.depthTest=true; m.depthWrite=false;
+        } else {
+          // Tăng rõ kích thước từ 2.3 lên 4.1 và độ đậm để bụi sao nổi bật hơn.
+          m.map=glowTexture; m.color.setHex(0xffffff); m.vertexColors=true;
+          m.size=4.1; m.opacity=1; m.blending=THREE.AdditiveBlending; m.alphaTest=0;
+        }
+        m.needsUpdate=true;
+      });
+    }
+
+    function beginTreeSequence() {
+      const finalPoints=createTreeTarget();
+      treeDecorations.visible=false;
+      particleRoot.rotation.set(0,0,0);
+      // Phóng toàn bộ cây (kể cả ảnh, ngôi sao, dây đèn và thân cây) lên 1.28 lần.
+      particleRoot.scale.setScalar(1.28);
+      const burstPhotoSize=getBurstPhotoSize();
+      particleGroups.forEach(group=>{
+        if(group.kind==='photo') group.mesh.material.size=burstPhotoSize;
+      });
+      treeSequence={phase:'burst',started:performance.now(),burstMs:1750,holdMs:650,gatherMs:2550,burstPhotoSize,finalPoints,gatherStart:null};
+      writeTargets(createBurstTarget());
+    }
+
+    function updateMorphTarget(mode,text='') {
+      if(mode==='tree') {
+        applyParticleAppearance('tree');
+        beginTreeSequence();
+        return;
+      }
+      treeSequence=null;
+      treeDecorations.visible=false;
+      particleRoot.scale.setScalar(1);
+      applyParticleAppearance(mode);
+      writeTargets(mode==='sphere'?createSphereTarget():createTextTarget(text));
+    }
+
+    // ============================================================
+    // CHRISTMAS PHOTOBOOTH – cây thông 3D làm phông nền ảo
+    // ============================================================
+    function drawImageCover(ctx, image, width, height) {
+      const scale=Math.max(width/image.width,height/image.height);
+      const drawW=image.width*scale, drawH=image.height*scale;
+      ctx.drawImage(image,(width-drawW)/2,(height-drawH)/2,drawW,drawH);
+    }
+
+    // Cover-crop giữ đúng tỷ lệ webcam (kể cả khi thiết bị trả 16:9 thay vì 4:3),
+    // áp cùng crop cho mask để không kéo méo hoặc làm viền tách nền lệch khỏi người.
+    function getMediaDimensions(source) {
+      if(!source) return {width:0,height:0};
+      // HTMLVideoElement không có naturalWidth/width như ảnh hoặc canvas.
+      // Phải đọc videoWidth/videoHeight; nếu không, drawImage nhận NaN và khung preview trắng.
+      const width=source.videoWidth||source.naturalWidth||source.width||0;
+      const height=source.videoHeight||source.naturalHeight||source.height||0;
+      return {width,height};
+    }
+
+    function getPhotoboothCameraFrame(width,height) {
+      // Dùng duy nhất một geometry cho live preview, fallback và ảnh chụp cuối.
+      const frameW=Math.round(width*.44);
+      const frameH=Math.round(frameW*.75);
+      const x=Math.round(width*.04);
+      const y=Math.round((height-frameH)/2);
+      return {x,y,width:frameW,height:frameH};
+    }
+
+    function drawCameraCrop(ctx,image,reference,width,height,mirror=false,destX=0,destY=0) {
+      const ref=getMediaDimensions(reference);
+      const source=getMediaDimensions(image);
+      if(!ref.width||!ref.height||!source.width||!source.height) return false;
+      const scale=Math.max(width/ref.width,height/ref.height);
+      const cropW=width/scale,cropH=height/scale;
+      const refX=(ref.width-cropW)/2,refY=(ref.height-cropH)/2;
+      // Chuyển vùng crop từ hệ tọa độ reference sang đúng kích thước nguồn.
+      const sx=refX/ref.width*source.width;
+      const sy=refY/ref.height*source.height;
+      const sw=cropW/ref.width*source.width;
+      const sh=cropH/ref.height*source.height;
+      ctx.save();
+      // Dịch tới đúng góc của khung trước, rồi mới mirror bên trong khung đó.
+      // Trước V18, ảnh video bị vẽ ở (0,0) trong khi viền khung ở (destX,destY).
+      ctx.translate(destX,destY);
+      if(mirror) { ctx.translate(width,0); ctx.scale(-1,1); }
+      ctx.drawImage(image,sx,sy,sw,sh,0,0,width,height);
+      ctx.restore();
+      return true;
+    }
+
+    // Chuyển segmentation mask thành matte tự nhiên: ổn định vừa đủ,
+    // co phần nền lẫn ở biên, rồi feather rất nhẹ để không tạo viền sáng dày.
+    function smoothStep(edge0, edge1, value) {
+      const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function buildSoftSegmentationMask(segmentationMask, reference, width, height) {
+      const mw = BOOTH_MASK_WIDTH;
+      const mh = BOOTH_MASK_HEIGHT;
+      boothMaskRawCtx.clearRect(0, 0, mw, mh);
+      boothMaskRawCtx.imageSmoothingEnabled = true;
+      boothMaskRawCtx.imageSmoothingQuality = 'high';
+      drawCameraCrop(boothMaskRawCtx, segmentationMask, reference, mw, mh, true);
+
+      const raw = boothMaskRawCtx.getImageData(0, 0, mw, mh);
+      const matte = boothMaskTemporalCtx.createImageData(mw, mh);
+      const src = raw.data;
+      const dst = matte.data;
+      const history = boothMaskHistory;
+      const stableConfidence = new Uint8ClampedArray(mw * mh);
+      const temporalWeight = boothMaskHistoryValid ? 0.10 : 0;
+
+      // Pass 1: temporal smoothing rất nhẹ trên confidence gốc (không blend alpha đã feather),
+      // tránh bóng kéo dài khi người đổi dáng hoặc đưa tay nhanh.
+      for (let y = 0; y < mh; y++) {
+        for (let x = 0; x < mw; x++) {
+          const pixel = y * mw + x;
+          const i = pixel * 4;
+          const current = src[i] / 255;
+          const previous = history ? history[pixel] / 255 : current;
+          const stable = current * (1 - temporalWeight) + previous * temporalWeight;
+          stableConfidence[pixel] = Math.round(stable * 255);
+        }
+      }
+
+      // Pass 2: matte tightening bằng min-filter hình chữ thập 3x3.
+      // Lấy một phần confidence thấp nhất quanh pixel để loại viền nền cũ / halo xanh.
+      // Trộn 38% matte gốc với 62% matte đã co để vẫn giữ tóc và mép áo mềm.
+      for (let y = 0; y < mh; y++) {
+        for (let x = 0; x < mw; x++) {
+          const pixel = y * mw + x;
+          const center = stableConfidence[pixel] / 255;
+          const left = stableConfidence[y * mw + Math.max(0, x - 1)] / 255;
+          const right = stableConfidence[y * mw + Math.min(mw - 1, x + 1)] / 255;
+          const up = stableConfidence[Math.max(0, y - 1) * mw + x] / 255;
+          const down = stableConfidence[Math.min(mh - 1, y + 1) * mw + x] / 255;
+          const localMin = Math.min(center, left, right, up, down);
+
+          const originalAlpha = smoothStep(0.22, 0.76, center);
+          const tightenedAlpha = smoothStep(0.22, 0.76, localMin);
+          const alpha = originalAlpha * 0.38 + tightenedAlpha * 0.62;
+          const i = pixel * 4;
+          dst[i] = dst[i + 1] = dst[i + 2] = 255;
+          dst[i + 3] = Math.round(alpha * 255);
+        }
+      }
+
+      boothMaskTemporalCtx.putImageData(matte, 0, 0);
+      // Lưu confidence chưa feather để không tích lũy mờ qua nhiều frame.
+      boothMaskHistory = stableConfidence;
+      boothMaskHistoryValid = true;
+
+      // Feather rất nhẹ sau khi co matte. Không dùng blur lớn vì sẽ tạo quầng viền.
+      boothMaskFeatherCtx.clearRect(0, 0, width, height);
+      boothMaskFeatherCtx.save();
+      boothMaskFeatherCtx.filter = 'blur(1.15px)';
+      boothMaskFeatherCtx.drawImage(boothMaskTemporalCanvas, 0, 0, width, height);
+      boothMaskFeatherCtx.restore();
+      return boothMaskFeatherCanvas;
+    }
+
+    // Khử màu nền còn dính trong các pixel bán trong suốt ở rìa tóc/áo.
+    // Màu rìa được kéo nhẹ về màu pixel foreground chắc chắn gần nhất, không blur khuôn mặt.
+    function decontaminateForegroundEdge(ctx, width, height) {
+      const frame = ctx.getImageData(0, 0, width, height);
+      const pixels = frame.data;
+      const source = new Uint8ClampedArray(pixels);
+      const radius = 3;
+      const minAlpha = 28;
+      const maxAlpha = 246;
+
+      for (let y = radius; y < height - radius; y++) {
+        for (let x = radius; x < width - radius; x++) {
+          const i = (y * width + x) * 4;
+          const alpha = source[i + 3];
+          if (alpha < minAlpha || alpha > maxAlpha) continue;
+
+          let sumR = 0, sumG = 0, sumB = 0, count = 0;
+          // Chỉ lấy các pixel gần đó có alpha cao; pixel nền trong suốt bị bỏ qua.
+          for (let dy = -radius; dy <= radius; dy++) {
+            for (let dx = -radius; dx <= radius; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              if (dx * dx + dy * dy > radius * radius) continue;
+              const ni = ((y + dy) * width + (x + dx)) * 4;
+              if (source[ni + 3] >= 238) {
+                sumR += source[ni];
+                sumG += source[ni + 1];
+                sumB += source[ni + 2];
+                count++;
+              }
+            }
+          }
+          if (count < 2) continue;
+
+          const spill = Math.min(0.58, ((maxAlpha - alpha) / maxAlpha) * 0.68);
+          const r = sumR / count, g = sumG / count, b = sumB / count;
+          pixels[i] = Math.round(source[i] * (1 - spill) + r * spill);
+          pixels[i + 1] = Math.round(source[i + 1] * (1 - spill) + g * spill);
+          pixels[i + 2] = Math.round(source[i + 2] * (1 - spill) + b * spill);
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+    }
+
+    function resetPhotoboothMaskHistory() {
+      boothMaskHistory = null;
+      boothMaskHistoryValid = false;
+      boothMaskRawCtx.clearRect(0, 0, BOOTH_MASK_WIDTH, BOOTH_MASK_HEIGHT);
+      boothMaskTemporalCtx.clearRect(0, 0, BOOTH_MASK_WIDTH, BOOTH_MASK_HEIGHT);
+      boothMaskFeatherCtx.clearRect(0, 0, boothMaskFeatherCanvas.width, boothMaskFeatherCanvas.height);
+    }
+
+    // V15: AI matting riêng cho ảnh tĩnh. Không dùng binary mask MediaPipe
+    // để cắt người trong ảnh cuối; ISNet tạo foreground PNG có alpha mềm hơn.
+    const ADVANCED_MATTE_CONFIG = {
+      model: 'isnet_fp16',
+      device: 'cpu',
+      output: { format: 'image/png', quality: 1, type: 'foreground' },
+      progress: (key, current, total) => {
+        if (total > 0) {
+          const percent = Math.round(current / total * 100);
+          advancedMattingProgress = `${percent}%`;
+          if (photoboothMode) boothStatus.textContent = `Đang tải AI Portrait Matte: ${percent}% · chuẩn bị xử lý ảnh...`;
+        }
+      }
+    };
+
+    async function loadAdvancedMatting() {
+      if (advancedMattingReady && advancedMatting) return advancedMatting;
+      if (advancedMattingLoadPromise) return advancedMattingLoadPromise;
+      advancedMattingLoadPromise = (async () => {
+        // Tải package và ONNX Runtime Web từ CDN; xử lý ảnh nằm ngay trên máy người dùng.
+        const module = await import('https://esm.sh/@imgly/background-removal@1.5.8?bundle');
+        const removeBackground = module.default || module.removeBackground;
+        if (typeof removeBackground !== 'function') throw new Error('Không tìm thấy hàm removeBackground trong module AI matting.');
+        advancedMatting = {
+          removeBackground,
+          preload: typeof module.preload === 'function' ? module.preload : null
+        };
+        if (advancedMatting.preload) await advancedMatting.preload(ADVANCED_MATTE_CONFIG);
+        advancedMattingReady = true;
+        return advancedMatting;
+      })().catch(error => {
+        advancedMattingLoadPromise = null;
+        advancedMattingReady = false;
+        advancedMatting = null;
+        throw error;
+      });
+      return advancedMattingLoadPromise;
+    }
+
+    function canvasToBlob(canvas, type='image/jpeg', quality=.97) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Không tạo được ảnh từ camera.')), type, quality);
+      });
+    }
+
+    function blobToImage(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const image = new Image();
+        image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+        image.onerror = error => { URL.revokeObjectURL(url); reject(error); };
+        image.src = url;
+      });
+    }
+
+    async function createCameraShotBlob(video) {
+      const canvas = document.createElement('canvas');
+      canvas.width = boothLiveCanvas.width;
+      canvas.height = boothLiveCanvas.height;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      drawCameraCrop(ctx, video, video, canvas.width, canvas.height, true);
+      return canvasToBlob(canvas, 'image/jpeg', .97);
+    }
+
+    function composeAISegmentedShot(foregroundImage) {
+      const canvas = document.createElement('canvas');
+      canvas.width = boothLiveCanvas.width;
+      canvas.height = boothLiveCanvas.height;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      if (boothBackgroundReady && boothBackgroundImage) drawImageCover(ctx, boothBackgroundImage, w, h);
+      else { ctx.fillStyle = '#1c0c18'; ctx.fillRect(0, 0, w, h); }
+      drawSeedChristmasBackdrop(ctx, w, h);
+
+      // Bóng tiếp xúc nhẹ chỉ theo alpha của chủ thể; không tạo outline/glow quanh tóc.
+      const scale = Math.min(w / foregroundImage.width, h / foregroundImage.height) * .96;
+      const drawW = foregroundImage.width * scale;
+      const drawH = foregroundImage.height * scale;
+      const x = (w - drawW) / 2;
+      const y = h - drawH + 4;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.20)';
+      ctx.shadowBlur = 11;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(foregroundImage, x, y, drawW, drawH);
+      ctx.restore();
+      // Vẽ foreground thêm lần nữa để giữ màu và chi tiết gốc.
+      ctx.drawImage(foregroundImage, x, y, drawW, drawH);
+      drawLivePhotoDecor(ctx);
+      return canvas;
+    }
+
+    function composeFramedCameraShot(cameraBlob) {
+      // Fallback không dùng mask MediaPipe cũ: ảnh camera nằm trong khung Noel sạch.
+      return blobToImage(cameraBlob).then(image => {
+        const canvas = document.createElement('canvas');
+        canvas.width = boothLiveCanvas.width;
+        canvas.height = boothLiveCanvas.height;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        if (boothBackgroundReady && boothBackgroundImage) drawImageCover(ctx, boothBackgroundImage, w, h);
+        else { ctx.fillStyle = '#1c0c18'; ctx.fillRect(0, 0, w, h); }
+        drawSeedChristmasBackdrop(ctx, w, h);
+        // Ảnh chụp dùng đúng geometry với live preview, để không bị lệch khung.
+        const frame=getPhotoboothCameraFrame(w,h);
+        const {x,y,width:frameW,height:frameH}=frame;
+        ctx.save();
+        ctx.shadowColor='rgba(0,0,0,.34)'; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
+        ctx.fillStyle='#fff4df'; ctx.fillRect(x-12,y-12,frameW+24,frameH+24);
+        ctx.restore();
+        ctx.drawImage(image,x,y,frameW,frameH);
+        drawChristmasCameraFrame(ctx,x,y,frameW,frameH);
+        ctx.textAlign='center'; ctx.fillStyle='#f8e8cf'; ctx.font='italic 17px Georgia,serif';
+        ctx.fillText('NORTH POLE PHOTO · CHRISTMAS 2026',w*.72,y+frameH+42);
+        drawLivePhotoDecor(ctx);
+        return canvas;
+      });
+    }
+
+    // Khung camera Noel: toàn bộ họa tiết nằm ngoài vùng ảnh, không dịch/crop webcam.
+    function drawChristmasCameraFrame(ctx, x, y, width, height) {
+      const padX = 18;
+      const padY = 36;
+      const left = x - padX;
+      const top = y - padY;
+      const outerW = width + padX * 2;
+      const outerH = height + padY * 2;
+
+      ctx.save();
+      // Lớp giấy kem chỉ là một VÒNG VIỀN rỗng. Vùng giữa được khoét ra
+      // nên tuyệt đối không phủ lên hình webcam đã vẽ bên dưới.
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.28)';
+      ctx.shadowBlur = 15;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = '#fff3df';
+      ctx.beginPath();
+      ctx.rect(left, top, outerW, outerH);
+      ctx.rect(x, y, width, height);
+      ctx.fill('evenodd');
+      ctx.restore();
+      ctx.strokeStyle = '#74263b';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(left + 2, top + 2, outerW - 4, outerH - 4);
+      ctx.strokeStyle = '#d7b477';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(left + 7, top + 7, outerW - 14, outerH - 14);
+      ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1, y + 1, width - 2, height - 2);
+
+      // Dây lá thông chạy dọc mép trên, lá không lấn vào hình camera.
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#8f3c48';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(left + 12, top + 10);
+      ctx.bezierCurveTo(left + outerW * .27, top + 24, left + outerW * .70, top + 3, left + outerW - 12, top + 12);
+      ctx.stroke();
+      for (let px = left + 18; px < left + outerW - 10; px += 15) {
+        const t = (px - left) / outerW;
+        const py = top + 12 + Math.sin(t * Math.PI * 2) * 5;
+        const angle = Math.sin(px * .035) * .45;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(angle);
+        ctx.fillStyle = px % 3 === 0 ? '#315e43' : '#47764d';
+        ctx.beginPath(); ctx.ellipse(-4, -4, 9, 3.2, -.48, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(4, 3, 9, 3.2, .48, 0, Math.PI * 2); ctx.fill();
+        if (Math.round(px) % 75 < 15) {
+          ctx.fillStyle = '#b52f4e';
+          ctx.beginPath(); ctx.arc(0, 5, 3.4, 0, Math.PI * 2); ctx.arc(5, 7, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Ba quả châu nhỏ treo sát mép trên, tạo cảm giác khung photobooth trang trí thật.
+      const baubles = [left + outerW * .25, left + outerW * .50, left + outerW * .75];
+      baubles.forEach((bx, i) => {
+        const by = top + 7;
+        const drop = i === 1 ? 13 : 10;
+        ctx.strokeStyle = '#c49a5d'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + drop); ctx.stroke();
+        ctx.fillStyle = ['#b72e4b', '#d6aa59', '#477b59'][i];
+        ctx.beginPath(); ctx.arc(bx, by + drop + 4, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.arc(bx - 1.2, by + drop + 2.5, 1.3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Nơ nhỏ ở hai góc trên, lá nhựa ruồi ở hai góc dưới.
+      function bow(bx, by, scale = 1) {
+        ctx.save(); ctx.translate(bx, by); ctx.scale(scale, scale);
+        ctx.fillStyle = '#a92d49';
+        ctx.beginPath(); ctx.ellipse(-6, 0, 7, 4.5, -.55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6, 0, 7, 4.5, .55, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d8b16f'; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#a92d49'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-1, 2); ctx.lineTo(-5, 10); ctx.moveTo(1, 2); ctx.lineTo(5, 10); ctx.stroke();
+        ctx.restore();
+      }
+      bow(left + 15, top + 14, .82);
+      bow(left + outerW - 15, top + 14, .82);
+      drawHolly(ctx, left + 13, top + outerH - 12, .72);
+      drawHolly(ctx, left + outerW - 13, top + outerH - 12, -.72);
+
+      // Tuyết bốn cánh ở hai cạnh khung, chỉ trang trí vùng viền.
+      function snowflake(sx, sy, radius) {
+        ctx.save(); ctx.translate(sx, sy); ctx.strokeStyle = '#b58b62'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI / 4;
+          ctx.moveTo(-Math.cos(a) * radius, -Math.sin(a) * radius);
+          ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+        }
+        ctx.stroke(); ctx.restore();
+      }
+      snowflake(left + 8, y + height * .5, 5);
+      snowflake(left + outerW - 8, y + height * .5, 5);
+      ctx.restore();
+    }
+
+    function paintPhotoboothLivePreview(rawImage) {
+      if (!photoboothMode || !rawImage) return false;
+      const source=getMediaDimensions(rawImage);
+      // Không vẽ một canvas rỗng khi camera vừa mở nhưng video chưa có frame giải mã.
+      if (!source.width || !source.height || (rawImage.readyState !== undefined && rawImage.readyState < 2)) return false;
+      const w = boothLiveCanvas.width, h = boothLiveCanvas.height;
+      const frame=getPhotoboothCameraFrame(w,h);
+      const {x,y,width:frameW,height:frameH}=frame;
+      boothLiveCtx.clearRect(0, 0, w, h);
+      if (boothBackgroundReady && boothBackgroundImage) drawImageCover(boothLiveCtx, boothBackgroundImage, w, h);
+      else { boothLiveCtx.fillStyle = '#1b0c18'; boothLiveCtx.fillRect(0, 0, w, h); }
+      drawSeedChristmasBackdrop(boothLiveCtx, w, h);
+
+      // Camera gốc được vẽ trực tiếp từ video stream; không dùng frame cũ hoặc mask AI.
+      boothLiveCtx.save();
+      boothLiveCtx.shadowColor = 'rgba(0,0,0,.38)'; boothLiveCtx.shadowBlur = 24; boothLiveCtx.shadowOffsetY = 10;
+      boothLiveCtx.fillStyle = '#fff4df'; boothLiveCtx.fillRect(x - 13, y - 13, frameW + 26, frameH + 26);
+      boothLiveCtx.restore();
+      const drewCamera=drawCameraCrop(boothLiveCtx, rawImage, rawImage, frameW, frameH, true, x, y);
+      if(!drewCamera) return false;
+      // Khung Noel trang trí bên ngoài; vùng camera x/y/frameW/frameH không thay đổi.
+      drawChristmasCameraFrame(boothLiveCtx, x, y, frameW, frameH);
+      boothLiveCtx.textAlign = 'center'; boothLiveCtx.fillStyle = '#fbe6c9'; boothLiveCtx.font = 'italic 20px Georgia,serif';
+      boothLiveCtx.fillText('Merry Christmas', w * .72, h * .91);
+      drawLivePhotoDecor(boothLiveCtx);
+      boothLiveCanvas.classList.add('camera-ready');
+      boothPreviewReady = true;
+      return true;
+    }
+
+    function drawLivePhotoDecor(ctx) {
+      const w=boothLiveCanvas.width,h=boothLiveCanvas.height;
+      // Vignette mỏng để người chụp nổi hơn, không đổi màu da trong vùng trung tâm.
+      const vignette=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.28,w/2,h/2,Math.max(w,h)*.72);
+      vignette.addColorStop(0,'rgba(0,0,0,0)');
+      vignette.addColorStop(1,'rgba(20,3,18,.25)');
+      ctx.fillStyle=vignette; ctx.fillRect(0,0,w,h);
+      // Tuyết nhỏ chỉ rơi sát mép khung live, không phủ lên khuôn mặt.
+      ctx.save();
+      for(let i=0;i<34;i++) {
+        const x=(i*83+21)%w;
+        const y=(i*47+13)%h;
+        const edge=Math.min(x,w-x,y,h-y);
+        if(edge<58) {
+          ctx.globalAlpha=.30+(i%4)*.10;
+          ctx.fillStyle='#fff4e6';
+          ctx.beginPath(); ctx.arc(x,y,1.1+(i%3)*.45,0,Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSeedChristmasBackdrop(ctx,w,h) {
+      // Trang trí nền bằng chính các ảnh seed của project; để trống vùng giữa cho người chụp.
+      ctx.save();
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+
+      // Lớp ánh sáng Noel ấm phía sau cây, không che mất ảnh cây thông gốc.
+      const glow=ctx.createRadialGradient(w*.72,h*.48,12,w*.72,h*.48,w*.62);
+      glow.addColorStop(0,'rgba(255,185,128,.16)');
+      glow.addColorStop(.48,'rgba(117,34,70,.10)');
+      glow.addColorStop(1,'rgba(7,2,13,0)');
+      ctx.fillStyle=glow; ctx.fillRect(0,0,w,h);
+
+      // Dây thông chạy dọc viền trên và dưới, như khung của một photobooth thật.
+      function garland(y,flip=1) {
+        ctx.save();
+        ctx.strokeStyle='rgba(199,158,91,.62)'; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(0,y);
+        ctx.bezierCurveTo(w*.25,y+flip*32,w*.65,y-flip*25,w,y+flip*8); ctx.stroke();
+        for(let x=18;x<w;x+=23) {
+          const yy=y+Math.sin(x*.018)*18*flip;
+          ctx.save(); ctx.translate(x,yy); ctx.rotate(Math.sin(x*.013)*.7);
+          ctx.fillStyle=(x%3===0)?'rgba(66,111,67,.9)':'rgba(42,87,55,.92)';
+          ctx.beginPath(); ctx.ellipse(-5,-4,13,4,-.32,0,Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(6,3,12,4,.32,0,Math.PI*2); ctx.fill();
+          if(x%92<23) {
+            ctx.fillStyle='#b52e50'; ctx.beginPath(); ctx.arc(0,5,4,0,Math.PI*2); ctx.arc(6,8,3,0,Math.PI*2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      garland(18,1); garland(h-18,-1);
+
+      // Các seed ảnh nhỏ dạng ảnh kẹp quanh mép khung, tận dụng texture đang dùng trên cây thông.
+      const seedImages=loadedPhotoTextures.map(texture=>texture && texture.image).filter(Boolean);
+      const tiles=[
+        {x:18,y:86,s:86,r:-.055},{x:w-104,y:88,s:86,r:.055},
+        {x:18,y:h*.37,s:78,r:.045},{x:w-96,y:h*.39,s:78,r:-.045},
+        {x:18,y:h*.68,s:84,r:-.04},{x:w-102,y:h*.68,s:84,r:.04},
+        {x:w*.24,y:28,s:66,r:-.035},{x:w*.72,y:28,s:66,r:.035},
+        {x:w*.24,y:h-94,s:66,r:.04},{x:w*.72,y:h-94,s:66,r:-.04}
+      ];
+      if(seedImages.length) tiles.forEach((tile,i)=>{
+        const image=seedImages[i%seedImages.length];
+        const {x,y,s:size,r}=tile;
+        ctx.save(); ctx.translate(x+size/2,y+size/2); ctx.rotate(r);
+        ctx.shadowColor='rgba(255,190,130,.48)'; ctx.shadowBlur=15; ctx.shadowOffsetY=4;
+        ctx.fillStyle='rgba(255,245,228,.96)'; ctx.fillRect(-size/2-5,-size/2-5,size+10,size+10);
+        ctx.shadowBlur=0; ctx.drawImage(image,-size/2,-size/2,size,size);
+        ctx.strokeStyle='rgba(130,53,67,.92)'; ctx.lineWidth=2; ctx.strokeRect(-size/2,-size/2,size,size);
+        ctx.strokeStyle='rgba(130,235,237,.85)'; ctx.lineWidth=1; ctx.strokeRect(-size/2+3,-size/2+3,size-6,size-6);
+        ctx.restore();
+      });
+
+      // Bokeh hồng/vàng và tuyết nhỏ tạo chiều sâu ở các vùng rìa.
+      for(let i=0;i<82;i++) {
+        const x=(i*137+31)%w, y=(i*89+53)%h;
+        const edge=Math.min(x,w-x,y,h-y);
+        if(edge<145) {
+          const radius=1.3+(i%4)*.8;
+          ctx.globalAlpha=.20+(i%5)*.075;
+          ctx.fillStyle=i%3===0?'#ffd18d':(i%3===1?'#ff78bd':'#b8f8f3');
+          ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=9;
+          ctx.beginPath(); ctx.arc(x,y,radius,0,Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function paintPhotoboothFallback(rawImage) {
+      if(!photoboothMode || !rawImage) return;
+      const w=boothLiveCanvas.width,h=boothLiveCanvas.height;
+      boothLiveCtx.clearRect(0,0,w,h);
+      if(boothBackgroundReady && boothBackgroundImage) drawImageCover(boothLiveCtx,boothBackgroundImage,w,h);
+      else { boothLiveCtx.fillStyle='#25101d'; boothLiveCtx.fillRect(0,0,w,h); }
+      drawSeedChristmasBackdrop(boothLiveCtx,w,h);
+      // Khi không có segmentation, đặt camera thành một khung ảnh nổi trên nền cây thông.
+      const frame=getPhotoboothCameraFrame(w,h);
+      const {x,y,width:frameW,height:frameH}=frame;
+      boothLiveCtx.save();
+      boothLiveCtx.fillStyle='rgba(255,247,231,.96)'; boothLiveCtx.fillRect(x-13,y-13,frameW+26,frameH+26);
+      boothLiveCtx.restore();
+      if(!drawCameraCrop(boothLiveCtx,rawImage,rawImage,frameW,frameH,true,x,y)) return;
+      drawChristmasCameraFrame(boothLiveCtx,x,y,frameW,frameH);
+      drawLivePhotoDecor(boothLiveCtx);
+      boothPreviewReady=true;
+    }
+
+    function paintPhotoboothComposite(results) {
+      if(!photoboothMode || !results || !results.image) return;
+      paintPhotoboothLivePreview(results.image);
+    }
+
+    function onSelfieSegmentationResults(results) {
+      if(photoboothMode) paintPhotoboothComposite(results);
+    }
+
+    function drawHolly(ctx,x,y,scale=1) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+      ctx.fillStyle='#526c43';
+      ctx.beginPath(); ctx.ellipse(-9,0,12,5,-.55,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(9,0,12,5,.55,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#9b263e';
+      ctx.beginPath(); ctx.arc(0,-1,5,0,Math.PI*2); ctx.arc(-5,4,4,0,Math.PI*2); ctx.arc(5,4,4,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowflake(ctx,x,y,r,color='#b78c6b') {
+      ctx.save(); ctx.translate(x,y); ctx.strokeStyle=color; ctx.lineWidth=2;
+      ctx.beginPath();
+      for(let i=0;i<6;i++) {
+        const a=i*Math.PI/3;
+        ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    function renderPhotoboothPrint(shots) {
+      const canvas=boothResultCanvas,ctx=boothResultCtx;
+      // In PNG xuất ra 2x, vẫn dùng hệ tọa độ thiết kế 1200×1500 để ảnh nét hơn.
+      const W=1200,H=1500;
+      canvas.width=W*2; canvas.height=H*2;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.setTransform(2,0,0,2,0,0);
+      ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+      const paper=ctx.createLinearGradient(0,0,W,H);
+      paper.addColorStop(0,'#f5ead8'); paper.addColorStop(.5,'#efe0ca'); paper.addColorStop(1,'#e6d2b9');
+      ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+      // Nền giấy in nhẹ, viền đỏ rượu vang và đường chỉ vàng.
+      ctx.fillStyle='#702638'; ctx.fillRect(28,28,W-56,H-56);
+      ctx.fillStyle='#f4e9d7'; ctx.fillRect(42,42,W-84,H-84);
+      ctx.strokeStyle='#b88a54'; ctx.lineWidth=3; ctx.strokeRect(57,57,W-114,H-114);
+      ctx.strokeStyle='rgba(120,48,57,.38)'; ctx.lineWidth=1; ctx.strokeRect(68,68,W-136,H-136);
+
+      ctx.textAlign='center'; ctx.fillStyle='#78283a';
+      ctx.font='italic 30px Georgia,serif'; ctx.fillText('✦  NORTH POLE PHOTOBOOTH  ✦',W/2,128);
+      ctx.font='bold 68px Georgia,serif'; ctx.fillText('Merry Christmas',W/2,210);
+      ctx.font='21px Georgia,serif'; ctx.fillStyle='#9d7658'; ctx.fillText('HOLIDAY MEMORIES · 2026',W/2,252);
+      drawHolly(ctx,112,150,1.7); drawHolly(ctx,W-112,150,-1.7);
+      drawSnowflake(ctx,120,220,18,'#b78c6b'); drawSnowflake(ctx,W-120,220,18,'#b78c6b');
+
+      const tileW=500,tileH=375,gapX=42,gapY=38;
+      const startX=(W-(tileW*2+gapX))/2;
+      const startY=302;
+      shots.forEach((shot,i)=>{
+        const col=i%2,row=Math.floor(i/2);
+        const x=startX+col*(tileW+gapX),y=startY+row*(tileH+gapY);
+        ctx.save();
+        ctx.shadowColor='rgba(70,25,35,.28)'; ctx.shadowBlur=15; ctx.shadowOffsetY=7;
+        ctx.fillStyle='#fffaf0'; ctx.fillRect(x-10,y-10,tileW+20,tileH+20);
+        ctx.restore();
+        ctx.drawImage(shot,x,y,tileW,tileH);
+        ctx.strokeStyle='#8e4350'; ctx.lineWidth=3; ctx.strokeRect(x,y,tileW,tileH);
+        ctx.fillStyle='#7b3342'; ctx.font='italic 19px Georgia,serif'; ctx.textAlign='left';
+        ctx.fillText(`Noel moment 0${i+1}`,x+4,y+tileH+26);
+        drawSnowflake(ctx,x+tileW-12,y+tileH+12,10,'#b88b60');
+      });
+
+      const footerY=1228;
+      ctx.strokeStyle='#b88a54'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(125,footerY); ctx.lineTo(W-125,footerY); ctx.stroke();
+      drawHolly(ctx,155,footerY+68,1.35); drawHolly(ctx,W-155,footerY+68,-1.35);
+      ctx.textAlign='center'; ctx.fillStyle='#78283a'; ctx.font='italic 34px Georgia,serif';
+      ctx.fillText('made of little moments & Christmas magic',W/2,footerY+62);
+      ctx.font='19px Georgia,serif'; ctx.fillStyle='#9c7759';
+      ctx.fillText('CHRISTMAS SEED 3D  ·  PHOTOBOOTH',W/2,footerY+112);
+      // Chấm tuyết và hoa tuyết trang trí ở các góc giấy.
+      for(let i=0;i<22;i++) {
+        const x=92+(i*47)%(W-184), y=i%2===0?92:H-92-(i%5)*8;
+        ctx.fillStyle=i%2===0?'rgba(175,57,76,.55)':'rgba(188,147,91,.65)';
+        ctx.beginPath(); ctx.arc(x,y,2+(i%3),0,Math.PI*2); ctx.fill();
+      }
+      boothPreviewWrap.classList.add('show-result');
+    }
+
+    function updateBoothProgress() {
+      boothProgressDots.forEach((dot,i)=>dot.classList.toggle('done',i<boothShots.length));
+    }
+
+    function wait(ms) { return new Promise(resolve=>setTimeout(resolve,ms)); }
+
+    async function startPhotoboothCapture() {
+      if(boothCaptureRunning || !photoboothMode) return;
+      boothCaptureRunning=true;
+      const token=++boothCaptureToken;
+      boothShots=[]; updateBoothProgress();
+      boothPreviewWrap.classList.remove('show-result');
+      boothCaptureBtn.disabled=true; boothSaveBtn.disabled=true; boothRetakeBtn.disabled=true;
+      boothCaptureBtn.textContent='📸 ĐANG CHỤP...';
+      boothStatus.textContent='Camera đã được căn đúng vào khung Noel; cây thông được chừa thoáng ở bên phải.';
+      const video=document.querySelector('.input_video');
+      if(video.readyState<2 || !video.videoWidth || !video.videoHeight) {
+        boothStatus.textContent='Camera chưa có hình. Kiểm tra quyền webcam rồi thử lại.';
+        boothCaptureBtn.disabled=false;
+        boothCaptureBtn.textContent='📸 THỬ CHỤP LẠI';
+        boothCaptureRunning=false;
+        return;
+      }
+
+      for(let shot=0;shot<4;shot++) {
+        for(let second=3;second>=1;second--) {
+          if(token!==boothCaptureToken || !photoboothMode) { boothCaptureRunning=false; return; }
+          boothCountdown.textContent=second;
+          boothStatus.textContent=`Tấm ${shot+1}/4 · Sẵn sàng tạo dáng...`;
+          await wait(850);
+        }
+        if(token!==boothCaptureToken || !photoboothMode) { boothCaptureRunning=false; return; }
+        boothCountdown.textContent='✦';
+        try {
+          const rawBlob=await createCameraShotBlob(video);
+          const finalShot=await composeFramedCameraShot(rawBlob);
+          if(token!==boothCaptureToken || !photoboothMode) { boothCaptureRunning=false; return; }
+          boothShots.push(finalShot);
+          updateBoothProgress();
+          boothStatus.textContent=`Đã chụp ${boothShots.length}/4 tấm. Đổi dáng cho ảnh tiếp theo nhé!`;
+        } catch(error) {
+          console.error('Lỗi xử lý ảnh photobooth:', error);
+          boothStatus.textContent=`Ảnh ${shot+1} gặp lỗi; đang chụp lại bằng khung camera Noel.`;
+          const fallbackBlob=await createCameraShotBlob(video);
+          boothShots.push(await composeFramedCameraShot(fallbackBlob));
+          updateBoothProgress();
+        }
+        await wait(450);
+      }
+      if(token!==boothCaptureToken || !photoboothMode) { boothCaptureRunning=false; return; }
+      boothCountdown.textContent='🎄';
+      renderPhotoboothPrint(boothShots);
+      boothStatus.textContent='Bộ ảnh đã sẵn sàng với camera nguyên khung và cây thông Noel ở phía sau. Bạn có thể lưu PNG hoặc chụp lại.';
+      boothSaveBtn.disabled=false; boothRetakeBtn.disabled=false;
+      boothCaptureBtn.disabled=false; boothCaptureBtn.textContent='📸 CHỤP LẠI BỘ 4 ẢNH';
+      boothCaptureRunning=false;
+    }
+
+    function retakePhotobooth() {
+      boothCaptureToken++;
+      boothCaptureRunning=false;
+      boothShots=[]; updateBoothProgress();
+      boothPreviewWrap.classList.remove('show-result');
+      boothCountdown.textContent='🎅';
+      boothStatus.textContent='Sẵn sàng! Camera sẽ giữ nguyên khung ảnh, không xóa phông.';
+      boothCaptureBtn.disabled=false; boothCaptureBtn.textContent='📸 CHỤP BỘ 4 ẢNH';
+      boothSaveBtn.disabled=true; boothRetakeBtn.disabled=true;
+    }
+
+    function savePhotoboothPrint() {
+      if(!boothShots.length || boothResultCanvas.width===0) return;
+      boothResultCanvas.toBlob(blob=>{
+        if(!blob) { boothStatus.textContent='Không thể xuất ảnh. Hãy thử chụp lại.'; return; }
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a'); a.href=url; a.download='Christmas-Photobooth-2026.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+        boothStatus.textContent='Đã tạo ảnh PNG. Kiểm tra thư mục tải xuống của bạn.';
+      },'image/png');
+    }
+
+    function enterPhotobooth() {
+      if(photoboothMode) return;
+      if(lastFingerCount!==5) {
+        pendingBoothEntry=true;
+        setGestureMode(5);
+        statusDiv.textContent='Đang dựng cây thông Noel trước khi mở Photobooth...';
+        return;
+      }
+      if(treeSequence) { pendingBoothEntry=true; return; }
+      pendingBoothEntry=false;
+      photoboothMode=true;
+      document.body.classList.add('photobooth-active');
+      boothCaptureToken++;
+      boothShots=[]; updateBoothProgress();
+      boothPreviewWrap.classList.remove('show-result');
+      boothCountdown.textContent='🎅';
+      boothCaptureBtn.disabled=false; boothCaptureBtn.textContent='📸 CHỤP BỘ 4 ẢNH';
+      boothSaveBtn.disabled=true; boothRetakeBtn.disabled=true;
+
+      // Dịch cây nhẹ sang bên phải và thu tỷ lệ vừa đủ để cây hiện rõ bên cạnh chủ thể trong khung ảnh.
+      // Transform gốc sẽ được khôi phục khi thoát photobooth, không làm thay đổi trạng thái cây thông bình thường.
+      boothSavedTreeTransform={
+        position:particleRoot.position.clone(),
+        scale:particleRoot.scale.clone(),
+        rotation:particleRoot.rotation.clone()
+      };
+      particleRoot.position.set(118,0,0);
+      particleRoot.scale.setScalar(1.05);
+      particleRoot.rotation.y += .22;
+      renderer.render(scene,camera);
+
+      // Chụp riêng khung hình Three.js hiện tại, dùng cây thông làm nền ảo cho mỗi ảnh.
+      try {
+        const bgImage=new Image();
+        bgImage.onload=()=>{ boothBackgroundImage=bgImage; boothBackgroundReady=true; };
+        bgImage.onerror=()=>{ boothBackgroundReady=false; };
+        bgImage.src=renderer.domElement.toDataURL('image/png');
+      } catch(error) {
+        console.warn('Không chụp được nền cây thông:',error);
+        boothBackgroundReady=false;
+      }
+      boothPreviewReady=false;
+      resetPhotoboothMaskHistory();
+      boothStatus.textContent='Đang kết nối hình ảnh webcam...';
+      uiContainer.classList.add('hidden');
+      toggleBtn.style.display='none';
+      document.getElementById('camera-preview').style.display='none';
+      boothOverlay.classList.add('active');
+      boothOverlay.setAttribute('aria-hidden','false');
+      debugDiv.textContent='Photobooth Noel đang bật · 2 tay xòe';
+      const liveVideo=document.querySelector('.input_video');
+      const refreshLivePreview=()=>{
+        if(!photoboothMode) return;
+        if(liveVideo.readyState>=2 && paintPhotoboothLivePreview(liveVideo)) {
+          boothStatus.textContent='Camera trực tiếp đã kết nối. Khung hình đang đồng bộ với webcam.';
+        } else {
+          boothStatus.textContent='Đang chờ webcam gửi frame đầu tiên...';
+          requestAnimationFrame(refreshLivePreview);
+        }
+      };
+      requestAnimationFrame(refreshLivePreview);
+    }
+
+    function requestPhotobooth() {
+      if(photoboothMode || pendingBoothEntry) return;
+      if(lastFingerCount!==5) {
+        pendingBoothEntry=true;
+        setGestureMode(5);
+        statusDiv.textContent='Đang tạo cây thông. Photobooth sẽ mở ngay sau khi cây hoàn thành.';
+      } else if(treeSequence) {
+        pendingBoothEntry=true;
+        statusDiv.textContent='Đang hoàn thiện cây thông trước khi chụp...';
+      } else {
+        enterPhotobooth();
+      }
+    }
+
+    function exitPhotobooth() {
+      if(!photoboothMode) return;
+      boothCaptureToken++;
+      boothCaptureRunning=false;
+      photoboothMode=false;
+      document.body.classList.remove('photobooth-active');
+      resetPhotoboothMaskHistory();
+      if(boothSavedTreeTransform) {
+        particleRoot.position.copy(boothSavedTreeTransform.position);
+        particleRoot.scale.copy(boothSavedTreeTransform.scale);
+        particleRoot.rotation.copy(boothSavedTreeTransform.rotation);
+        boothSavedTreeTransform=null;
+      }
+      boothOverlay.classList.remove('active');
+      boothOverlay.setAttribute('aria-hidden','true');
+      uiContainer.classList.remove('hidden');
+      toggleBtn.style.display='grid';
+      document.getElementById('camera-preview').style.display='block';
+      statusDiv.textContent='Đã thoát Photobooth. Cây thông vẫn được giữ nguyên.';
+      debugDiv.textContent='Số ngón: 5 · Chế độ: cây thông';
+    }
+
+    boothCaptureBtn.addEventListener('click',startPhotoboothCapture);
+    boothSaveBtn.addEventListener('click',savePhotoboothPrint);
+    boothRetakeBtn.addEventListener('click',retakePhotobooth);
+    document.getElementById('booth-exit').addEventListener('click',exitPhotobooth);
+
+    function setGestureMode(count,updateStatus=true) {
+      lastFingerCount=count;
+      gestureItems.forEach(item=>item.classList.toggle('active',Number(item.dataset.finger)===count));
+      if(count===0) {
+        updateMorphTarget('sphere');
+        if(updateStatus) statusDiv.textContent='Các hạt màu hồng đang tụ thành quả cầu.';
+      } else if(count>=1 && count<=4) {
+        updateMorphTarget('text',messages[count]);
+        if(updateStatus) statusDiv.textContent=`Đang tạo chữ “${messages[count]}” giữa đám bụi sao màu hồng.`;
+      } else if(count===5) {
+        updateMorphTarget('tree');
+        if(updateStatus) statusDiv.textContent='Ảnh đang bung khắp không gian, sau đó hội tụ thành cây thông Noel.';
+      }
+      debugDiv.textContent=`Số ngón: ${count} · Nhấn phím 0–5 để thử`;
+    }
+
+    // ============================================================
+    // MEDIAPIPE: nhận diện ngón tay, có lọc rung ngắn
+    // ============================================================
+    function countExtendedFingers(lm) {
+      let count=0;
+      const thumbTip=lm[4],thumbIp=lm[3],palm=lm[17];
+      const tipDist=Math.hypot(thumbTip.x-palm.x,thumbTip.y-palm.y);
+      const ipDist=Math.hypot(thumbIp.x-palm.x,thumbIp.y-palm.y);
+      if(tipDist>ipDist*1.12) count++;
+      const tips=[8,12,16,20],pips=[6,10,14,18];
+      for(let i=0;i<4;i++) if(lm[tips[i]].y<lm[pips[i]].y-.012) count++;
+      return count;
+    }
+    let candidateCount=-1,candidateSince=0,lastSeenHand=0;
+    function onResults(results) {
+      const preview=document.getElementById('camera-preview');
+      const ctx=preview.getContext('2d');
+      ctx.clearRect(0,0,preview.width,preview.height);
+      if(results.image) ctx.drawImage(results.image,0,0,preview.width,preview.height);
+
+      const handsFound=results.multiHandLandmarks || [];
+      const now=performance.now();
+      if(handsFound.length>=2) {
+        const openPalms=handsFound.slice(0,2).every(landmarks=>countExtendedFingers(landmarks)>=4);
+        if(openPalms) {
+          lastSeenHand=now;
+          if(!photoboothMode && !pendingBoothEntry && !boothGestureLatched) {
+            if(!boothCandidateSince) boothCandidateSince=now;
+            if(now-boothCandidateSince>650) {
+              boothGestureLatched=true;
+              requestPhotobooth();
+            }
+          }
+          statusDiv.classList.add('active');
+          debugDiv.textContent='Nhận diện hai tay xòe · Photobooth Noel';
+          return;
+        }
+      }
+      boothCandidateSince=0;
+      boothGestureLatched=false;
+      // Khi photobooth đã mở, một bàn tay không làm đổi trạng thái cây; dùng nút thoát để đóng.
+      if(photoboothMode || pendingBoothEntry) {
+        if(handsFound.length) lastSeenHand=now;
+        return;
+      }
+      if(!handsFound.length) {
+        boothGestureLatched=false;
+        if(now-lastSeenHand>900) {
+          statusDiv.classList.remove('active');
+          statusDiv.textContent='Đưa bàn tay vào khung camera để bắt đầu.';
+          candidateCount=-1;
+        }
+        return;
+      }
+      lastSeenHand=now;
+      statusDiv.classList.add('active');
+      const count=countExtendedFingers(handsFound[0]);
+      if(count!==candidateCount) { candidateCount=count; candidateSince=now; }
+      else if(count!==lastFingerCount && now-candidateSince>260) setGestureMode(count);
+      debugDiv.textContent=`Số ngón nhận diện: ${count} · Chế độ: ${lastFingerCount}`;
+    }
+
+    async function startCamera() {
+      if(typeof Hands==='undefined' || typeof Camera==='undefined') {
+        statusDiv.textContent='Không tải được thư viện nhận diện tay. Kiểm tra Internet rồi tải lại trang.';
+        return;
+      }
+      const hands=new Hands({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+      hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.65,minTrackingConfidence:.62});
+      hands.onResults(onResults);
+
+      // V15 bỏ live cutout của MediaPipe vì viền tóc/vai không đủ tự nhiên.
+      // Live view hiển thị camera trong khung Noel; ảnh cuối dùng AI ISNet matting.
+      const video=document.querySelector('.input_video');
+      const onCameraFrame=async()=>{
+        // Vẽ preview trước khi chạy inference; Hands có thể mất vài chục ms mỗi frame.
+        // Như vậy khung camera không bị trễ theo tốc độ nhận diện cử chỉ.
+        if(photoboothMode && performance.now()-lastBoothPreviewAt>32) {
+          lastBoothPreviewAt=performance.now();
+          paintPhotoboothLivePreview(video);
+        }
+        if(video.readyState>=2 && video.videoWidth>0) await hands.send({image:video});
+      };
+
+      // Thử độ phân giải cao trước, rồi tự hạ xuống mức webcam hỗ trợ nếu cần.
+      const cameraModes=[{width:1920,height:1080},{width:1280,height:960},{width:1280,height:720},{width:640,height:480}];
+      let cameraStarted=false,lastCameraError=null;
+      for(const mode of cameraModes) {
+        try {
+          const cameraUtils=new Camera(video,{onFrame:onCameraFrame,width:mode.width,height:mode.height});
+          await cameraUtils.start();
+          cameraStarted=true;
+          break;
+        } catch(error) {
+          lastCameraError=error;
+          console.warn(`Webcam không hỗ trợ ${mode.width}×${mode.height}, thử mức tiếp theo.`,error);
+        }
+      }
+      if(cameraStarted) {
+        const actualWidth=video.videoWidth||640;
+        const actualHeight=video.videoHeight||480;
+        statusDiv.textContent=`Camera đã bật (${actualWidth}×${actualHeight}). 0–5 ngón điều khiển cây; hai tay xòe để mở Photobooth.`;
+      } else {
+        console.error(lastCameraError);
+        statusDiv.textContent='Chưa mở được camera. Hãy cấp quyền camera và chạy bằng localhost (Live Server).';
+      }
+    }
+
+    // ============================================================
+    // ANIMATION: bụi chữ, bung ảnh, dừng, hội tụ thành cây thông
+    // ============================================================
+    const clock=new THREE.Clock();
+    function animateParticles(time,now) {
+      if(treeSequence && treeSequence.phase==='burst') {
+        for(let i=0;i<TOTAL_PARTICLES;i++) {
+          const idx=i*3;
+          currentPositions[idx]+=(targetPositions[idx]-currentPositions[idx])*.085;
+          currentPositions[idx+1]+=(targetPositions[idx+1]-currentPositions[idx+1])*.085;
+          currentPositions[idx+2]+=(targetPositions[idx+2]-currentPositions[idx+2])*.085;
+        }
+        if(now-treeSequence.started>=treeSequence.burstMs) {
+          treeSequence.phase='hold'; treeSequence.started=now;
+          targetPositions.set(currentPositions);
+        }
+        return;
+      }
+      if(treeSequence && treeSequence.phase==='hold') {
+        if(now-treeSequence.started>=treeSequence.holdMs) {
+          treeSequence.phase='gather'; treeSequence.started=now;
+          treeSequence.gatherStart=currentPositions.slice();
+          writeTargets(treeSequence.finalPoints);
+          treeDecorations.visible=true;
+          statusDiv.textContent='Các seed ảnh đang bay về vị trí để tạo thành cây thông...';
+        }
+        return;
+      }
+      if(treeSequence && treeSequence.phase==='gather') {
+        const progress=Math.min(1,(now-treeSequence.started)/treeSequence.gatherMs);
+        const eased=progress*progress*(3-2*progress);
+        const start=treeSequence.gatherStart,points=treeSequence.finalPoints;
+        // Trong lúc thu về, ảnh thu nhỏ mượt từ collage lớn về đúng kích thước cây V8.
+        // PHOTO_TILE_SIZE và toàn bộ tọa độ cây cuối được giữ nguyên như phiên bản trước.
+        const photoSize=treeSequence.burstPhotoSize-eased*(treeSequence.burstPhotoSize-PHOTO_TILE_SIZE);
+        particleGroups.forEach(group=>{if(group.kind==='photo') group.mesh.material.size=photoSize;});
+        for(let i=0;i<TOTAL_PARTICLES;i++) {
+          const idx=i*3,p=points[i];
+          const swirl=Math.sin(progress*Math.PI)*(1-progress)*14;
+          const angle=i*.071+progress*4.5;
+          currentPositions[idx]=start[idx]+(p.x-start[idx])*eased+Math.cos(angle)*swirl;
+          currentPositions[idx+1]=start[idx+1]+(p.y-start[idx+1])*eased+Math.sin(angle)*swirl;
+          currentPositions[idx+2]=start[idx+2]+((p.z||0)-start[idx+2])*eased;
+        }
+        if(progress>=1) {
+          for(let i=0;i<TOTAL_PARTICLES;i++) {
+            const idx=i*3,p=points[i];
+            currentPositions[idx]=p.x; currentPositions[idx+1]=p.y; currentPositions[idx+2]=p.z||0;
+          }
+          particleGroups.forEach(group=>{if(group.kind==='photo') group.mesh.material.size=PHOTO_TILE_SIZE;});
+          treeSequence=null;
+          statusDiv.textContent='Cây thông Noel đã hoàn thành từ các seed ảnh!';
+        }
+        return;
+      }
+      const speed=.075;
+      for(let i=0;i<TOTAL_PARTICLES;i++) {
+        const idx=i*3;
+        currentPositions[idx]+=(targetPositions[idx]-currentPositions[idx])*speed;
+        currentPositions[idx+1]+=(targetPositions[idx+1]-currentPositions[idx+1])*speed;
+        currentPositions[idx+2]+=(targetPositions[idx+2]-currentPositions[idx+2])*speed;
+        if(lastFingerCount!==5 && Math.abs(targetPositions[idx]-currentPositions[idx])<1.5) {
+          currentPositions[idx]+=Math.sin(time*2.2+i*.13)*.045;
+          currentPositions[idx+1]+=Math.cos(time*1.9+i*.11)*.045;
+        }
+      }
+    }
+    function syncParticleMeshes() {
+      particleGroups.forEach(group=>{
+        const arr=group.mesh.geometry.attributes.position.array;
+        for(let i=0;i<group.count;i++) {
+          const global=(group.startIndex+i)*3,local=i*3;
+          arr[local]=currentPositions[global];
+          arr[local+1]=currentPositions[global+1];
+          arr[local+2]=currentPositions[global+2];
+        }
+        group.mesh.geometry.attributes.position.needsUpdate=true;
+      });
+    }
+    function animate() {
+      requestAnimationFrame(animate);
+      const time=clock.getElapsedTime(),now=performance.now();
+      animateParticles(time,now);
+      syncParticleMeshes();
+      if(pendingBoothEntry && lastFingerCount===5 && !treeSequence) {
+        pendingBoothEntry=false;
+        requestAnimationFrame(()=>enterPhotobooth());
+      }
+      if(lastFingerCount===5) {
+        if(!treeSequence) particleRoot.rotation.y+=.0026;
+        treeDecorations.rotation.y=0; // Đồ trang trí quay cùng cây qua particleRoot, không quay lệch pha.
+        if(treeDecorations.children[0]) treeDecorations.children[0].rotation.z=Math.sin(time*1.3)*.1;
+        // Nhấp nháy nhẹ các thẻ ảnh theo nhịp khác nhau, không làm ảnh mất độ rõ.
+        particleGroups.forEach((group,index)=>{
+          if(group.kind==='photo') group.mesh.material.opacity = 1; // Giữ độ sáng và màu ảnh ổn định, không nhấp nháy độ trong suốt.
+        });
+      } else {
+        particleRoot.rotation.y+=(0-particleRoot.rotation.y)*.035;
+        treeDecorations.rotation.y=0;
+      }
+      renderer.render(scene,camera);
+    }
+
+    window.addEventListener('resize',()=>{
+      camera.aspect=window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    });
+    window.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && photoboothMode) { exitPhotobooth(); return; }
+      if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if(/^[0-5]$/.test(event.key)) setGestureMode(Number(event.key));
+      if(event.key.toLowerCase()==='b' && !photoboothMode) requestPhotobooth();
+    });
+
+    async function init() {
+      buildParticleGroups([]);
+      setGestureMode(0,false);
+      await loadDefaultImages();
+      startCamera();
+      animate();
+    }
+    init();
+  </script>
+</body>
+</html>
